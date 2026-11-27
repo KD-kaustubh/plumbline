@@ -10,7 +10,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from plumbline import core
-from plumbline.extract import ClaudeExtractor
+from plumbline.extract import make_extractor
 from plumbline.ledger import Ledger
 from plumbline.records import load_records, po_ref
 from plumbline.schema import CheckResult, ItemVerdict
@@ -38,7 +38,7 @@ def _ledger() -> Ledger:
 
 def _extractor():
     if "extractor" not in _state:
-        _state["extractor"] = ClaudeExtractor()
+        _state["extractor"] = make_extractor()
     return _state["extractor"]
 
 

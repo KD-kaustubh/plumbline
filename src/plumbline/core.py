@@ -63,10 +63,10 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
 
 
 if __name__ == "__main__":  # smoke test: python -m plumbline.core <project_dir> <image> [room_id]
-    from plumbline.extract import ClaudeExtractor
+    from plumbline.extract import make_extractor
 
     project, image = Path(sys.argv[1]), Path(sys.argv[2])
     mt = "image/png" if image.suffix.lower() == ".png" else "image/jpeg"
     r = check_photos([(image.read_bytes(), mt)], sys.argv[3] if len(sys.argv) > 3 else None,
-                     project, Ledger(Path("smoke.db")), ClaudeExtractor())
+                     project, Ledger(Path("smoke.db")), make_extractor())
     print(json.dumps(r.model_dump(), indent=2))

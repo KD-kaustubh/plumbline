@@ -44,24 +44,33 @@ Each verdict carries a `confidence` (0–1). Anything under 0.75 becomes `CANNOT
 
 Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
+Pick a model provider and put its settings in a `.env` file in the repo root. `.env` is gitignored.
+
+```bash
+# Option A: Anthropic API (default)
+ANTHROPIC_API_KEY=sk-ant-...
+# Option B: AI Pipe (aipipe.org, free student quota), no Anthropic key needed
+PLUMBLINE_PROVIDER=aipipe
+AIPIPE_TOKEN=...
+```
+
 ```bash
 uv sync
-export ANTHROPIC_API_KEY=...        # PowerShell: $env:ANTHROPIC_API_KEY="..."
-uv run pytest                        # 54 tests, no network
-uv run plumbline-mcp                 # MCP server on stdio
+uv run pytest                                   # 64 tests, no network
+uv run --env-file .env plumbline-mcp            # MCP server on stdio
 ```
 
 Add to Claude Code (or any MCP client):
 
 ```bash
-claude mcp add plumbline -e PLUMBLINE_PROJECT=data/project_alpha -- uv run --directory /path/to/plumbline plumbline-mcp
+claude mcp add plumbline -- uv run --directory /path/to/plumbline --env-file .env plumbline-mcp
 ```
 
 Try a photo without MCP:
 
 ```bash
 uv run python -m plumbline.render data/project_alpha out/alpha      # synthetic labels to print or test with
-uv run python -m plumbline.core data/project_alpha out/alpha/plates/CH-2.png L3-PR-02
+uv run --env-file .env python -m plumbline.core data/project_alpha out/alpha/plates/CH-2.png L3-PR-02
 ```
 
 ### Environment
@@ -70,7 +79,10 @@ uv run python -m plumbline.core data/project_alpha out/alpha/plates/CH-2.png L3-
 |---|---|---|
 | `PLUMBLINE_PROJECT` | `data/project_alpha` | folder with the five project CSVs |
 | `PLUMBLINE_LEDGER` | `plumbline.db` | SQLite ledger path |
-| `ANTHROPIC_API_KEY` | none | Claude API key |
+| `PLUMBLINE_PROVIDER` | `anthropic` | `anthropic` or `aipipe` |
+| `PLUMBLINE_MODEL` | `claude-opus-5-5` / `gpt-4.1-mini` | vision model; on AI Pipe, ids with a `/` (e.g. `anthropic/claude-haiku-5.5`) go through its OpenRouter route |
+| `ANTHROPIC_API_KEY` | none | Claude API key (provider `anthropic`) |
+| `AIPIPE_TOKEN` | none | AI Pipe token from aipipe.org/login (provider `aipipe`) |
 
 ## MCP tools
 
