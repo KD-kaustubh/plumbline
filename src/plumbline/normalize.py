@@ -11,11 +11,15 @@ _OCR_DIGIT = {"O": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
 def norm(s: str | None) -> str:
     """Uppercase, drop non-alphanumerics, fix letter-for-digit OCR slips next to digits."""
     t = re.sub(r"[^A-Z0-9]", "", (s or "").upper())
-    out = []
-    for i, ch in enumerate(t):
-        near_digit = (i > 0 and t[i - 1].isdigit()) or (i + 1 < len(t) and t[i + 1].isdigit())
-        out.append(_OCR_DIGIT.get(ch, ch) if near_digit and ch in _OCR_DIGIT else ch)
-    return "".join(out)
+    while True:  # repeat so runs like "4OOO" convert fully
+        out = []
+        for i, ch in enumerate(t):
+            near_digit = (i > 0 and t[i - 1].isdigit()) or (i + 1 < len(t) and t[i + 1].isdigit())
+            out.append(_OCR_DIGIT[ch] if near_digit and ch in _OCR_DIGIT else ch)
+        new = "".join(out)
+        if new == t:
+            return t
+        t = new
 
 
 def score(a: str | None, b: str | None) -> float:
