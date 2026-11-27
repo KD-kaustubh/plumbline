@@ -1,0 +1,10 @@
+po_id,line,tags,description,manufacturer,model,qty,unit,spec_section,need_by
+PO-B210,1,XFMR-1;XFMR-2,Dry-type transformer 2500 kVA,Ostrava Transformers,OT-2500-DRY,2,EA,26 22 00,2027-04-10
+PO-B210,2,SWGR-1,Medium-voltage switchgear 1200 A 13.8 kV,Ostrava Transformers,OT-SG15,1,EA,26 13 00,2027-04-01
+PO-B210,3,CDU-1;CDU-2;CDU-3;CDU-4,Coolant distribution unit 800 kW,Maribel Cooling,MC-CDU800,4,EA,23 82 00,2027-05-01
+PO-B210,4,DC-1;DC-2,Adiabatic dry cooler 1500 kW,Maribel Cooling,MC-DC1500,2,EA,23 65 00,2027-04-20
+PO-B210,5,UPS-1;UPS-2,Static UPS 1000 kVA,Tessen Power,TP-1000,2,EA,26 33 53,2027-04-15
+PO-B214,1,GEN-1,Diesel generator 3000 kW,Tessen Power,TP-G3000,1,EA,26 32 13,2027-03-30
+PO-B214,2,PDU-A1;PDU-A2;PDU-A3;PDU-A4,Power distribution unit 250 kVA,Tessen Power,TP-PDU250,4,EA,26 27 26,2027-05-10
+PO-B214,3,PDU-B1;PDU-B2;PDU-B3;PDU-B4,Power distribution unit 250 kVA,Tessen Power,TP-PDU250,4,EA,26 27 26,2027-05-24
+PO-B214,4,AHU-1;AHU-2,Rooftop air handling unit 40 kW,Maribel Cooling,MC-AHU40,2,EA,23 73 13,2027-04-20

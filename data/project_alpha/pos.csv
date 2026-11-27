@@ -1,0 +1,21 @@
+po_id,line,tags,description,manufacturer,model,qty,unit,spec_section,need_by
+PO-4471,1,CH-1;CH-2,Water-cooled centrifugal chiller 900 TR,Arcton Thermal,ATC-0910-W,2,EA,23 64 16,2027-02-15
+PO-4471,2,CH-3;CH-4,Water-cooled centrifugal chiller 640 TR,Arcton Thermal,ATC-0640-W,2,EA,23 64 16,2027-02-15
+PO-4471,3,CRAH-1;CRAH-2;CRAH-3;CRAH-4,Chilled-water CRAH 150 kW,Halvard Air,HA-CW150,4,EA,23 81 23,2027-03-01
+PO-4471,4,CRAH-5;CRAH-6;CRAH-7;CRAH-8,Chilled-water CRAH 150 kW,Halvard Air,HA-CW150,4,EA,23 81 23,2027-03-15
+PO-4471,5,CHWP-1;CHWP-2,Variable-speed chilled water pump 200 hp,Brennick Pumps,BP-VS200,2,EA,23 21 23,2027-02-15
+PO-4471,6,CHWP-3;CHWP-4,Variable-speed chilled water pump 150 hp,Brennick Pumps,BP-VS150,2,EA,23 21 23,2027-02-15
+PO-4471,7,CT-1;CT-2,Induced-draft cooling tower 1200 TR,Coldspire,CS-T1200,2,EA,23 65 00,2027-02-01
+PO-4471,8,VFD-1;VFD-2;VFD-3;VFD-4,Variable frequency drive 150 hp 480 V,Norrland Drives,ND-480-150,4,EA,26 29 23,2027-02-15
+PO-4472,1,SWBD-A,Main switchboard 4000 A 480 V,Kestrel Electric,KE-SB4000,1,EA,26 24 13,2027-01-20
+PO-4472,2,SWBD-B,Main switchboard 4000 A 480 V,Kestrel Electric,KE-SB4000,1,EA,26 24 13,2027-01-20
+PO-4472,3,UPS-A1;UPS-A2,Static UPS module 750 kVA,Veltric Power,VP-UPS750,2,EA,26 33 53,2027-02-10
+PO-4472,4,UPS-B1;UPS-B2,Static UPS module 750 kVA,Veltric Power,VP-UPS750,2,EA,26 33 53,2027-02-24
+PO-4472,5,PNL-1;PNL-2;PNL-3;PNL-4;PNL-5;PNL-6,Panelboard 225 A 480 V,Kestrel Electric,KE-PB225,6,EA,26 24 16,2027-02-01
+PO-4472,6,ATS-1;ATS-2,Automatic transfer switch 800 A,Kestrel Electric,KE-ATS800,2,EA,26 36 00,2027-02-01
+PO-4473,1,PDU-1;PDU-2;PDU-3;PDU-4;PDU-5;PDU-6,Power distribution unit 300 kVA,Veltric Power,VP-PDU300,6,EA,26 27 26,2027-03-01
+PO-4473,2,PDU-7;PDU-8;PDU-9;PDU-10;PDU-11;PDU-12,Power distribution unit 300 kVA,Veltric Power,VP-PDU300,6,EA,26 27 26,2027-03-15
+PO-4473,3,RPP-1;RPP-2;RPP-3;RPP-4,Remote power panel 225 A,Veltric Power,VP-RPP225,4,EA,26 27 26,2027-03-15
+PO-4473,4,BUSWAY-1;BUSWAY-2,Overhead busway 1600 A,Kestrel Electric,KE-BW1600,2,EA,26 25 00,2027-03-01
+PO-4480,1,GEN-1;GEN-2,Diesel generator 2500 kW 480 V,Halden Power,HP-G2500,2,EA,26 32 13,2027-01-30
+PO-4480,2,FUEL-1,Sub-base fuel tank 10000 L,Halden Power,HP-FT10K,1,EA,26 32 13,2027-01-30

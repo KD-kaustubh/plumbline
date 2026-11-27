@@ -1,0 +1,23 @@
+tag,sheet,room_id,level,manufacturer,model,voltage,capacity,capacity_unit
+XFMR-1,E-1.01,GF-MER-1,G,Ostrava Transformers,OT-2500-DRY,480,2500,kVA
+XFMR-2,E-1.01,GF-MER-1,G,Ostrava Transformers,OT-2500-DRY,480,2500,kVA
+SWGR-1,E-1.01,GF-MER-1,G,Ostrava Transformers,OT-SG15,13800,1200,A
+CDU-1,M-1.10,GF-WH-A,G,Maribel Cooling,MC-CDU800,480,800,kW
+CDU-2,M-1.10,GF-WH-A,G,Maribel Cooling,MC-CDU800,480,800,kW
+CDU-3,M-1.11,GF-WH-B,G,Maribel Cooling,MC-CDU800,480,800,kW
+CDU-4,M-1.11,GF-WH-B,G,Maribel Cooling,MC-CDU800,480,800,kW
+DC-1,M-5.01,R1-PLANT,R,Maribel Cooling,MC-DC1500,480,1500,kW
+DC-2,M-5.01,R1-PLANT,R,Maribel Cooling,MC-DC1500,480,1500,kW
+UPS-1,E-1.02,GF-MER-1,G,Tessen Power,TP-1000,480,1000,kVA
+UPS-2,E-1.02,GF-MER-1,G,Tessen Power,TP-1000,480,1000,kVA
+GEN-1,E-6.01,YD-1,G,Tessen Power,TP-G3000,480,3000,kW
+PDU-A1,E-1.10,GF-WH-A,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-A2,E-1.10,GF-WH-A,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-A3,E-1.10,GF-WH-A,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-A4,E-1.10,GF-WH-A,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-B1,E-1.11,GF-WH-B,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-B2,E-1.11,GF-WH-B,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-B3,E-1.11,GF-WH-B,G,Tessen Power,TP-PDU250,480,250,kVA
+PDU-B4,E-1.11,GF-WH-B,G,Tessen Power,TP-PDU250,480,250,kVA
+AHU-1,M-5.02,R1-PLANT,R,Maribel Cooling,MC-AHU40,480,40,kW
+AHU-2,M-5.02,R1-PLANT,R,Maribel Cooling,MC-AHU40,480,40,kW

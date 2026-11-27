@@ -1,0 +1,11 @@
+room_id,level,name
+L1-ELEC-01,1,Main Electrical Room A
+L1-ELEC-02,1,Electrical Room B
+L1-UPS-01,1,UPS Room A
+L2-UPS-02,2,UPS Room B
+L2-DH-01,2,Data Hall 1
+L2-DH-02,2,Data Hall 2
+L3-PR-02,3,Level 3 Plant Room
+L4-PR-01,4,Level 4 Plant Room
+RF-01,R,Roof Plant
+GY-01,G,Generator Yard

@@ -1,0 +1,11 @@
+spec_section,clause,applies_to,parameter,op,value,unit
+26 22 00,2.1.A,XFMR,capacity,min,SCHEDULE,kVA
+26 22 00,2.1.D,XFMR,voltage,eq,480,V
+26 13 00,2.2.A,SWGR,voltage,eq,13800,V
+26 13 00,2.2.C,SWGR,capacity,min,SCHEDULE,A
+23 82 00,2.3.A,CDU,capacity,min,SCHEDULE,kW
+23 82 00,2.3.F,CDU,voltage,eq,480,V
+23 65 00,2.2.A,DC,capacity,min,SCHEDULE,kW
+26 33 53,2.2.A,UPS,capacity,min,SCHEDULE,kVA
+26 32 13,2.2.A,GEN,capacity,min,SCHEDULE,kW
+26 27 26,2.1.C,PDU,voltage,eq,480,V

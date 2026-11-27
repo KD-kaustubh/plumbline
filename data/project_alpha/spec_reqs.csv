@@ -1,0 +1,20 @@
+spec_section,clause,applies_to,parameter,op,value,unit
+23 64 16,2.3.B,CH,capacity,min,SCHEDULE,TR
+23 64 16,2.4.A,CH,voltage,eq,4160,V
+23 64 16,2.5.C,CH,refrigerant,eq,R-1233ZD,
+23 81 23,2.2.A,CRAH,capacity,min,SCHEDULE,kW
+23 81 23,2.6.A,CRAH,voltage,eq,480,V
+23 21 23,2.1.D,CHWP,voltage,eq,480,V
+23 65 00,2.2.A,CT,capacity,min,SCHEDULE,TR
+26 29 23,2.2.B,VFD,voltage,eq,480,V
+26 24 13,2.1.A,SWBD,voltage,eq,480,V
+26 24 13,2.1.C,SWBD,capacity,min,SCHEDULE,A
+26 24 13,2.3.F,SWBD,sccr,min,100,kA
+26 33 53,2.2.A,UPS,capacity,min,SCHEDULE,kVA
+26 33 53,2.2.D,UPS,voltage,eq,480,V
+26 24 16,2.1.B,PNL,capacity,min,SCHEDULE,A
+26 24 16,2.1.A,PNL,voltage,eq,480,V
+26 27 26,2.1.A,PDU,capacity,min,SCHEDULE,kVA
+26 27 26,2.1.C,PDU,voltage,eq,480,V
+26 32 13,2.2.A,GEN,capacity,min,SCHEDULE,kW
+26 32 13,2.2.C,GEN,voltage,eq,480,V
