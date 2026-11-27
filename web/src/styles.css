@@ -102,7 +102,7 @@ select {
 .thumb-x svg { background: var(--ink); border-radius: 50%; padding: 3px; width: 26px; height: 26px; }
 
 .hint { margin: 0; color: var(--ink-soft); font-size: 15px; }
-.error { margin: 0; padding: 12px 14px; border-left: 4px solid var(--stop); background: var(--plate); }
+.error { margin: 0; padding: 12px 14px; border: 2px solid var(--stop); border-radius: 6px; background: var(--plate); }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
