@@ -6,3 +6,4 @@ __pycache__/
 .superpowers/
 out/
 smoke.db
+eval/beta_images/

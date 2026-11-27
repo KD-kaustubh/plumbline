@@ -1,0 +1,35 @@
+{"id": "xfmr1_ok", "images": ["beta_images/xfmr1.png"], "room_id": "GF-MER-1", "expected": ["MATCH"]}
+{"id": "xfmr1_ok_degraded", "images": ["beta_images/xfmr1_ok_0_d.jpg"], "room_id": "GF-MER-1", "expected": ["MATCH"]}
+{"id": "cdu_pending", "images": ["beta_images/cdu.png"], "room_id": "GF-WH-B", "expected": ["NOT_APPROVED"]}
+{"id": "cdu_pending_degraded", "images": ["beta_images/cdu_pending_0_d.jpg"], "room_id": "GF-WH-B", "expected": ["NOT_APPROVED"]}
+{"id": "xfmr2_wrong_room", "images": ["beta_images/xfmr2.png"], "room_id": "GF-WH-A", "expected": ["WRONG_LOCATION"]}
+{"id": "xfmr2_wrong_room_degraded", "images": ["beta_images/xfmr2_wrong_room_0_d.jpg"], "room_id": "GF-WH-A", "expected": ["WRONG_LOCATION"]}
+{"id": "swgr_resubmit", "images": ["beta_images/swgr.png"], "room_id": "GF-MER-1", "expected": ["NOT_APPROVED"]}
+{"id": "swgr_resubmit_degraded", "images": ["beta_images/swgr_resubmit_0_d.jpg"], "room_id": "GF-MER-1", "expected": ["NOT_APPROVED"]}
+{"id": "gen_rejected", "images": ["beta_images/gen.png"], "room_id": "YD-1", "expected": ["NOT_APPROVED"]}
+{"id": "gen_rejected_degraded", "images": ["beta_images/gen_rejected_0_d.jpg"], "room_id": "YD-1", "expected": ["NOT_APPROVED"]}
+{"id": "ups_low_capacity", "images": ["beta_images/ups_low.png"], "room_id": "GF-MER-1", "expected": ["SPEC_DEVIATION"]}
+{"id": "ups_low_capacity_degraded", "images": ["beta_images/ups_low_capacity_0_d.jpg"], "room_id": "GF-MER-1", "expected": ["SPEC_DEVIATION"]}
+{"id": "ahu_no_submittal", "images": ["beta_images/ahu.png"], "room_id": "R1-PLANT", "expected": ["NOT_APPROVED"]}
+{"id": "ahu_no_submittal_degraded", "images": ["beta_images/ahu_no_submittal_0_d.jpg"], "room_id": "R1-PLANT", "expected": ["NOT_APPROVED"]}
+{"id": "dc1_ok", "images": ["beta_images/dc1.png"], "room_id": "R1-PLANT", "expected": ["MATCH"]}
+{"id": "dc1_ok_degraded", "images": ["beta_images/dc1_ok_0_d.jpg"], "room_id": "R1-PLANT", "expected": ["MATCH"]}
+{"id": "pdu_tag_wrong_hall", "images": ["beta_images/pdua2.png"], "room_id": "GF-WH-B", "expected": ["WRONG_LOCATION"]}
+{"id": "pdu_tag_wrong_hall_degraded", "images": ["beta_images/pdu_tag_wrong_hall_0_d.jpg"], "room_id": "GF-WH-B", "expected": ["WRONG_LOCATION"]}
+{"id": "pdu_ambiguous", "images": ["beta_images/pdu_untagged.png"], "room_id": null, "expected": ["CANNOT_MATCH"]}
+{"id": "pdu_ambiguous_degraded", "images": ["beta_images/pdu_ambiguous_0_d.jpg"], "room_id": null, "expected": ["CANNOT_MATCH"]}
+{"id": "pdu_room_resolves", "images": ["beta_images/pdu_untagged.png"], "room_id": "GF-WH-B", "expected": ["MATCH"]}
+{"id": "pdu_room_resolves_degraded", "images": ["beta_images/pdu_room_resolves_0_d.jpg"], "room_id": "GF-WH-B", "expected": ["MATCH"]}
+{"id": "unknown_model", "images": ["beta_images/zz.png"], "room_id": "R1-PLANT", "expected": ["CANNOT_MATCH"]}
+{"id": "unknown_model_degraded", "images": ["beta_images/unknown_model_0_d.jpg"], "room_id": "R1-PLANT", "expected": ["CANNOT_MATCH"]}
+{"id": "pdu_low_voltage", "images": ["beta_images/pdub3_v.png"], "room_id": "GF-WH-B", "expected": ["SPEC_DEVIATION"]}
+{"id": "pdu_low_voltage_degraded", "images": ["beta_images/pdu_low_voltage_0_d.jpg"], "room_id": "GF-WH-B", "expected": ["SPEC_DEVIATION"]}
+{"id": "dc2_wrong_model", "images": ["beta_images/dc2_model.png"], "room_id": "R1-PLANT", "expected": ["NOT_APPROVED"]}
+{"id": "dc2_wrong_model_degraded", "images": ["beta_images/dc2_wrong_model_0_d.jpg"], "room_id": "R1-PLANT", "expected": ["NOT_APPROVED"]}
+{"id": "slip_b214_full", "images": ["beta_images/slip_b214.png"], "room_id": null, "expected": ["MATCH", "MATCH", "MATCH", "MATCH"]}
+{"id": "slip_b214_full_degraded", "images": ["beta_images/slip_b214_full_0_d.jpg"], "room_id": null, "expected": ["MATCH", "MATCH", "MATCH", "MATCH"]}
+{"id": "slip_b210_partial", "images": ["beta_images/slip_b210.png"], "room_id": null, "expected": ["SHORT", "MATCH"]}
+{"id": "slip_b210_partial_degraded", "images": ["beta_images/slip_b210_partial_0_d.jpg"], "room_id": null, "expected": ["SHORT", "MATCH"]}
+{"id": "room_sign_sets_room", "images": ["beta_images/room_wha.png", "beta_images/xfmr1.png"], "room_id": null, "expected": ["WRONG_LOCATION"]}
+{"id": "room_sign_sets_room_degraded", "images": ["beta_images/room_sign_sets_room_0_d.jpg", "beta_images/room_sign_sets_room_1_d.jpg"], "room_id": null, "expected": ["WRONG_LOCATION"]}
+{"id": "noise_photo", "images": ["beta_images/noise.png"], "room_id": "GF-MER-1", "expected": ["CANNOT_MATCH"]}
