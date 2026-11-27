@@ -1,0 +1,25 @@
+[project]
+name = "plumbline"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "KD-kaustubh", email = "ram.shivaay100@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14.0",
+    "mcp[cli]>=2.3.0",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "rapidfuzz>=3.14.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
