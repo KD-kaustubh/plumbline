@@ -23,3 +23,6 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+[project.scripts]
+plumbline-mcp = "plumbline.mcp_server:main"

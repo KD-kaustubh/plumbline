@@ -4,11 +4,12 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from plumbline.schema import Extraction
+from plumbline.schema import CheckResult, Extraction, ItemVerdict
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS observations (sha256 TEXT PRIMARY KEY, at TEXT, room_id TEXT, extraction_json TEXT);
 CREATE TABLE IF NOT EXISTS receipts (sha256 TEXT, po_ref TEXT, qty INTEGER, PRIMARY KEY (sha256, po_ref));
+CREATE TABLE IF NOT EXISTS checks (seq INTEGER PRIMARY KEY AUTOINCREMENT, check_id TEXT UNIQUE, at TEXT, result_json TEXT);
 """
 
 
@@ -36,3 +37,17 @@ class Ledger:
     def cached_extraction(self, sha256: str) -> Extraction | None:
         row = self.db.execute("SELECT extraction_json FROM observations WHERE sha256=?", (sha256,)).fetchone()
         return Extraction.model_validate_json(row[0]) if row else None
+
+    def save_check(self, r: CheckResult) -> None:
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO checks (check_id, at, result_json) VALUES (?,?,?)",
+                            (r.check_id, datetime.now(timezone.utc).isoformat(), r.model_dump_json()))
+
+    def open_flags(self) -> list[ItemVerdict]:
+        """Latest verdict per item across all checks, keeping only those that are not MATCH."""
+        latest: dict[str, ItemVerdict] = {}
+        for (js,) in self.db.execute("SELECT result_json FROM checks ORDER BY seq"):
+            r = CheckResult.model_validate_json(js)
+            for i, v in enumerate(r.verdicts):
+                latest[v.tag or v.po_ref or f"{r.check_id}/{i}"] = v
+        return [v for v in latest.values() if v.status != "MATCH"]
