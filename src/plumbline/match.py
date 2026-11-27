@@ -53,7 +53,7 @@ def link(rec: Records, tag: str | None, model: str | None, room_id: str | None,
     return near[0][1], near[0][0], None, None
 
 
-def _cannot(photo_ref: str, field: Field | None, reason: str, po: str | None = None, conf: float = 0.0) -> ItemVerdict:
+def cannot_match(photo_ref: str, field: Field | None, reason: str, po: str | None = None, conf: float = 0.0) -> ItemVerdict:
     f = Finding(code="CANNOT_MATCH", message=f"Cannot match ({reason}); needs a person to check.",
                 evidence=[_photo(photo_ref, field, reason)])
     return ItemVerdict(tag=None, po_ref=po, status="CANNOT_MATCH", findings=[f], confidence=round(conf, 3), needs_human=True)
@@ -103,12 +103,12 @@ def _spec_findings(ex: Extraction, rec: Records, tags: list[str], photo_ref: str
 def judge_nameplate(ex: Extraction, rec: Records, room_id: str | None, photo_ref: str) -> ItemVerdict:
     row, s, reason, tag = link(rec, ex.tag.value, ex.model.value, room_id)
     if not row:
-        return _cannot(photo_ref, ex.model, reason or "not_on_po")
+        return cannot_match(photo_ref, ex.model, reason or "not_on_po")
     used = [ex.model.confidence] + ([ex.tag.confidence] if tag else [])
     conf = min(used) * s
     ref = po_ref(row)
     if conf < CONFIDENCE_THRESHOLD:
-        return _cannot(photo_ref, ex.model, f"low confidence {conf:.2f}", ref, conf)
+        return cannot_match(photo_ref, ex.model, f"low confidence {conf:.2f}", ref, conf)
     tags = [tag] if tag else row["tags"]
     findings: list[Finding] = []
 
@@ -168,12 +168,12 @@ def judge_slip(ex: Extraction, rec: Records, received: dict[str, int], photo_ref
     for line in ex.lines:
         row, s, reason = _link_line(ex, rec, line)
         if not row:
-            out.append(_cannot(photo_ref, line.model, reason or "not_on_po"))
+            out.append(cannot_match(photo_ref, line.model, reason or "not_on_po"))
             continue
         ref = po_ref(row)
         conf = min(line.model.confidence, line.qty.confidence) * s
         if conf < CONFIDENCE_THRESHOLD or _num(line.qty.value) is None:
-            out.append(_cannot(photo_ref, line.qty, f"low confidence {conf:.2f}", ref, conf))
+            out.append(cannot_match(photo_ref, line.qty, f"low confidence {conf:.2f}", ref, conf))
             continue
         got, want = received.get(ref, 0), row["qty"]
         ev = [Evidence(source="po", ref=ref, detail=f"ordered {want} x {row['model']}"),
