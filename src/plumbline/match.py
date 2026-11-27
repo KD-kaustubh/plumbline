@@ -75,9 +75,9 @@ def _spec_findings(ex: Extraction, rec: Records, tags: list[str], photo_ref: str
                        detail=f"{req['parameter']} {req['op']} {req['value']} {req['unit']}".strip())]
         target, unit = req["value"], req["unit"]
         if target == "SCHEDULE":
-            rows = [rec.schedule[t] for t in tags if t in rec.schedule]
+            rows = [rec.schedule[t] for t in tags if t in rec.schedule and _num(rec.schedule[t]["capacity"]) is not None]
             if not rows:
-                continue
+                continue  # no scheduled capacity to compare against
             row = min(rows, key=lambda r: float(r["capacity"]))
             target, unit = row["capacity"], row["capacity_unit"]
             ev.append(Evidence(source="drawing", ref=f"{row['sheet']} eq.schedule {row['tag']}",
@@ -86,7 +86,8 @@ def _spec_findings(ex: Extraction, rec: Records, tags: list[str], photo_ref: str
             continue  # shortcut: no unit conversion (TR↔kW); add a converter if eval shows misses
         got, want = _num(rating.value.value), _num(target)
         if req["op"] == "eq":
-            ok = norm(rating.value.value) == norm(target) if want is None or got is None else abs(got - want) < 1e-6
+            numeric = re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", target or "") and got is not None
+            ok = abs(got - want) < 1e-6 if numeric else norm(rating.value.value) == norm(target)
         elif got is None or want is None:
             continue
         else:
@@ -110,6 +111,8 @@ def judge_nameplate(ex: Extraction, rec: Records, room_id: str | None, photo_ref
     if conf < CONFIDENCE_THRESHOLD:
         return cannot_match(photo_ref, ex.model, f"low confidence {conf:.2f}", ref, conf)
     tags = [tag] if tag else row["tags"]
+    if any(t not in rec.schedule for t in tags):
+        return cannot_match(photo_ref, ex.model, "not_on_drawing: tag missing from equipment schedule", ref, conf)
     findings: list[Finding] = []
 
     if room_id and room_id not in _rooms(rec, tags):

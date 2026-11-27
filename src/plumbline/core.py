@@ -30,6 +30,8 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
             ex, usage = extractor(data, media_type)
             cost += cost_usd(usage)
             model = usage["model"]
+            if usage.get("refused"):
+                h = None  # do not cache a refusal: the same photo gets a fresh try next time
         exs.append((h, ex))
 
     if room_id is None:
@@ -39,6 +41,9 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
 
     verdicts: list[ItemVerdict] = []
     for h, ex in exs:
+        if h is None:
+            verdicts.append(cannot_match("IMG_refused", None, "model declined to read this photo"))
+            continue
         ref = f"IMG_{h[:8]}"
         if ex.doc_type == "room_tag":
             ledger.record(h, room_id, ex, {})

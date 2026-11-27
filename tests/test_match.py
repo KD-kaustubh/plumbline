@@ -110,3 +110,22 @@ def test_slip_complete_and_over(alpha):
     vs = {v.po_ref: v for v in judge_slip(ex, alpha, {"PO-4472#L6": 2, "PO-4472#L1": 2}, "IMG_3")}
     assert vs["PO-4472#L6"].status == "MATCH"
     assert vs["PO-4472#L1"].status == "OVER"
+
+
+def test_different_refrigerant_same_number_deviates(alpha):
+    r = [("refrigerant", "R-1233yd", None)]
+    v = judge_nameplate(plate("ATC-0910-W", "CH-1", ratings=r), alpha, "L4-PR-01", "IMG_1")
+    assert "SPEC_DEVIATION" in codes(v)
+
+
+def test_po_tag_missing_from_drawing_cannot_match(alpha):
+    alpha.schedule.pop("CH-2")
+    v = judge_nameplate(plate("ATC-0910-W", "CH-2"), alpha, "L4-PR-01", "IMG_1")
+    assert v.status == "CANNOT_MATCH" and "not_on_drawing" in v.findings[0].message
+
+
+def test_blank_scheduled_capacity_is_skipped(alpha):
+    alpha.schedule["CH-1"]["capacity"] = ""
+    low = [("capacity", "850", "TR")]
+    v = judge_nameplate(plate("ATC-0910-W", "CH-1", ratings=low), alpha, "L4-PR-01", "IMG_1")
+    assert v.status == "MATCH"

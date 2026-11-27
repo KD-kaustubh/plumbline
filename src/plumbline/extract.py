@@ -62,9 +62,10 @@ class ClaudeExtractor:
                 {"type": "text", "text": "Transcribe this photo."},
             ]}],
         )
-        usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens, "model": resp.model}
+        usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                 "model": resp.model, "requested_model": self.model}
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
-            return Extraction.empty(), usage
+            return Extraction.empty(), {**usage, "refused": True}
         return resp.parsed_output, usage
 
 
@@ -82,5 +83,6 @@ class FakeExtractor:
 
 
 def cost_usd(usage: dict) -> float:
-    pin, pout = PRICES.get(usage["model"], (0.0, 0.0))
+    # a fallback model may answer; price unknown models at the requested model's rate
+    pin, pout = PRICES.get(usage["model"]) or PRICES.get(usage.get("requested_model", ""), (0.0, 0.0))
     return usage["input_tokens"] * pin / 1e6 + usage["output_tokens"] * pout / 1e6

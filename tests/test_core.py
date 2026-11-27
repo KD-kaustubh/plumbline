@@ -64,3 +64,22 @@ def test_not_approved_drafts_rfi(tmp_path):
     r = check_photos([img("vfd")], "L4-PR-01", ALPHA, Ledger(tmp_path / "l.db"), fx)
     assert [a.kind for a in r.actions] == ["RFI"]
     assert any("S-262923-01" in ref for ref in r.actions[0].refs)
+
+
+class RefuseOnce:
+    model = "fake"
+
+    def __init__(self, ex):
+        self.ex, self.calls = ex, 0
+
+    def __call__(self, image, media_type):
+        self.calls += 1
+        if self.calls == 1:
+            return Extraction.empty(), {"input_tokens": 0, "output_tokens": 0, "model": "fake", "refused": True}
+        return self.ex, {"input_tokens": 0, "output_tokens": 0, "model": "fake"}
+
+
+def test_refused_photo_is_retried_not_cached(tmp_path):
+    lg, fx = Ledger(tmp_path / "l.db"), RefuseOnce(plate("ATC-0910-W", "CH-2"))
+    assert check_photos([img("p")], "L4-PR-01", ALPHA, lg, fx).verdicts[0].status == "CANNOT_MATCH"
+    assert check_photos([img("p")], "L4-PR-01", ALPHA, lg, fx).verdicts[0].status == "MATCH"
