@@ -83,3 +83,16 @@ def test_refused_photo_is_retried_not_cached(tmp_path):
     lg, fx = Ledger(tmp_path / "l.db"), RefuseOnce(plate("ATC-0910-W", "CH-2"))
     assert check_photos([img("p")], "L4-PR-01", ALPHA, lg, fx).verdicts[0].status == "CANNOT_MATCH"
     assert check_photos([img("p")], "L4-PR-01", ALPHA, lg, fx).verdicts[0].status == "MATCH"
+
+
+def test_room_sign_with_only_the_name_resolves_room(tmp_path):
+    fx = FakeExtractor({sha256(b"room"): room_tag("LEVEL 3 PLANT ROOM"), sha256(b"plate"): plate("ATC-0910-W", "CH-2")})
+    r = check_photos([img("room"), img("plate")], None, ALPHA, Ledger(tmp_path / "l.db"), fx)
+    assert r.room_id == "L3-PR-02" and r.verdicts[0].status == "WRONG_LOCATION"
+
+
+def test_unresolved_room_sign_never_reports_match(tmp_path):
+    fx = FakeExtractor({sha256(b"room"): room_tag("ZZ-99"), sha256(b"plate"): plate("ATC-0910-W", "CH-2")})
+    r = check_photos([img("room"), img("plate")], None, ALPHA, Ledger(tmp_path / "l.db"), fx)
+    v = r.verdicts[0]
+    assert v.status == "CANNOT_MATCH" and v.needs_human and "location not checked" in v.findings[0].message

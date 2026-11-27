@@ -98,11 +98,14 @@ The output schema lives in `src/plumbline/schema.py`. It is shared by every tool
 
 ## Model, cost, speed
 
-- **Model:** `claude-opus-5-5` at effort `low`, vision plus structured outputs. Server-side refusal fallback is on.
-- **Price:** $4 / $20 per million input / output tokens.
-- **Cost per photo:** ≈ $0.01–0.03. This is an estimate; it will be replaced with the measured figure from the eval below.
+| Provider | Model | Measured | Notes |
+|---|---|---|---|
+| AI Pipe (`PLUMBLINE_PROVIDER=aipipe`) | `gpt-4.1-mini` | **$0.0013 and 6.4 s per check** (eval) | used for the results below |
+| Anthropic (default) | `claude-opus-5-5`, effort `low` | not yet measured; ≈ $0.01–0.03 per photo estimated | structured outputs, server-side refusal fallback |
+
+- **What the model does:** reads the photo only.
 - **Matcher, ledger and actions:** run locally in milliseconds, at no cost.
-- **Switching model:** use `uv run python eval/run.py --model claude-sonnet-5-5` to compare cost against accuracy.
+- **Comparing models:** use `uv run --env-file .env python eval/run.py --model <id>`.
 
 ## Evaluation (held-out project)
 
@@ -125,7 +128,32 @@ uv run python eval/run.py            # spends API credit (~35 calls)
 
 The headline safety number is **false-MATCH**: a real problem reported as fine. `CANNOT_MATCH` is a safe miss, because a person looks at it.
 
-_Results: pending first paid run._
+### Results: `gpt-4.1-mini` via AI Pipe, 27 Nov 2026
+
+| Metric | Value |
+|---|---|
+| Cases exactly right | **34 / 35** |
+| False-MATCH (real problem called fine) | **1**, root-caused and fixed (see below) |
+| `CANNOT_MATCH` rate | 12% (all expected: unknown model, ambiguous duplicate, photo of nothing) |
+| Latency per check | mean 6.4 s, p90 8.4 s |
+| Cost per check | $0.0013 |
+
+| Verdict | Precision | Recall |
+|---|---|---|
+| `NOT_APPROVED` | 1.00 | 1.00 |
+| `SPEC_DEVIATION` | 1.00 | 1.00 |
+| `SHORT` | 1.00 | 1.00 |
+| `CANNOT_MATCH` | 1.00 | 1.00 |
+| `WRONG_LOCATION` | 1.00 | 0.83 |
+| `MATCH` | 0.94 | 1.00 |
+
+**The one miss.** In the degraded "room sign sets the room" case, the model read the sign's name ("WHITE SPACE A") instead of its code ("GF-WH-A"). The room stayed unknown, so the location check never ran, and a transformer in the wrong room came back `MATCH`. Two fixes:
+- Room signs now match on code *or* name.
+- If a room sign was sent but cannot be matched, a nameplate verdict is never `MATCH`. It becomes `CANNOT_MATCH: location not checked`.
+
+Both room-sign cases were re-run after the fix and now return `WRONG_LOCATION`. A full re-run is due when the weekly AI Pipe quota resets. Raw output: `eval/results_gpt-4.1-mini.json`.
+
+Before this run, an earlier run exposed a parsing bug: replies that left out fields not relevant to the photo were rejected. That is also fixed and covered by a test.
 
 ## Data
 

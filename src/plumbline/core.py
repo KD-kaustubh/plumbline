@@ -34,10 +34,16 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
                 h = None  # do not cache a refusal: the same photo gets a fresh try next time
         exs.append((h, ex))
 
+    sign_unmatched = False
     if room_id is None:
         for _, ex in exs:
-            if ex.doc_type == "room_tag" and ex.room_id.value:
-                room_id = next((r for r in rec.rooms if norm(r) == norm(ex.room_id.value)), None) or room_id
+            if ex.doc_type == "room_tag":
+                # signs may show the code ("GF-WH-A") or only the name ("WHITE SPACE A")
+                seen = norm(ex.room_id.value)
+                hit = next((r for r, row in rec.rooms.items() if seen and seen in (norm(r), norm(row["name"]))), None)
+                room_id = room_id or hit
+                sign_unmatched = sign_unmatched or hit is None
+        sign_unmatched = sign_unmatched and room_id is None
 
     verdicts: list[ItemVerdict] = []
     for h, ex in exs:
@@ -55,7 +61,11 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
             verdicts += judge_slip(ex, rec, ledger.totals(), ref)
         else:
             ledger.record(h, room_id, ex, {})
-            verdicts.append(judge_nameplate(ex, rec, room_id, ref))
+            v = judge_nameplate(ex, rec, room_id, ref)
+            if sign_unmatched and v.status == "MATCH":  # a location check was intended but could not run
+                v = cannot_match(ref, ex.model, "room sign not matched to a known room; location not checked",
+                                 v.po_ref, v.confidence)
+            verdicts.append(v)
 
     return CheckResult(check_id=uuid.uuid4().hex[:12], room_id=room_id, verdicts=verdicts,
                        actions=draft_actions(verdicts, rec), model=model, cost_usd=round(cost, 5),
