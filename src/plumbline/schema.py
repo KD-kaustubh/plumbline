@@ -23,6 +23,7 @@ class SlipLine(BaseModel):
     description: Field
     model: Field
     qty: Field
+    po_line: Field  # line/item number printed on the slip, if any
     tag: Field
 
 
