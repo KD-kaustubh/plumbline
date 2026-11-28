@@ -52,6 +52,8 @@ ANTHROPIC_API_KEY=sk-ant-...
 # Option B: AI Pipe (aipipe.org, free student quota), no Anthropic key needed
 PLUMBLINE_PROVIDER=aipipe
 AIPIPE_TOKEN=...
+# Optional: Groq as automatic fallback when the main provider fails
+GROQ_API_KEY=...
 ```
 
 ```bash
@@ -95,10 +97,12 @@ Open `http://<laptop-ip>:8000` on a phone on the same Wi-Fi. The camera button w
 |---|---|---|
 | `PLUMBLINE_PROJECT` | `data/project_alpha` | folder with the five project CSVs |
 | `PLUMBLINE_LEDGER` | `plumbline.db` | SQLite ledger path |
-| `PLUMBLINE_PROVIDER` | `anthropic` | `anthropic` or `aipipe` |
+| `PLUMBLINE_PROVIDER` | `anthropic` | `anthropic`, `aipipe` or `groq` |
 | `PLUMBLINE_MODEL` | `claude-opus-5-5` / `gpt-4.1-mini` | vision model; on AI Pipe, ids with a `/` (e.g. `anthropic/claude-haiku-5.5`) go through its OpenRouter route |
 | `ANTHROPIC_API_KEY` | none | Claude API key (provider `anthropic`) |
 | `AIPIPE_TOKEN` | none | AI Pipe token from aipipe.org/login (provider `aipipe`) |
+| `GROQ_API_KEY` | none | Groq key from console.groq.com. When set, Groq is the automatic fallback: a failed or unusable reply from the main provider goes to Groq, and the result records `fallback_from` |
+| `PLUMBLINE_GROQ_MODEL` | `meta-llama/llama-4-scout-17b-16e-instruct` | Groq vision model |
 
 ## MCP tools
 

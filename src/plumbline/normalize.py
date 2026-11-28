@@ -29,6 +29,11 @@ def score(a: str | None, b: str | None) -> float:
     if na == nb:
         return 1.0
     # digits carry ratings and sizes: any digit mismatch means a different product
-    if re.sub(r"\D", "", na) != re.sub(r"\D", "", nb):
+    same_digits = re.sub(r"\D", "", na) == re.sub(r"\D", "", nb)
+    short, long_ = sorted((na, nb), key=len)
+    # a label word around the code ("FRAME MS 711-2", "(P) 1450758-01-E") still links when the digits agree
+    if same_digits and len(short) >= 4 and any(c.isdigit() for c in short) and any(c.isalpha() for c in short) and short in long_:
+        return 0.95
+    if not same_digits:
         return min(0.5, fuzz.ratio(na, nb) / 100)
     return fuzz.ratio(na, nb) / 100

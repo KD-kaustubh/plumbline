@@ -13,7 +13,8 @@ from plumbline.schema import Extraction
 
 # USD per million tokens (input, output), checked 2026-11-27
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00), "claude-haiku-5-5": (0.10, 0.50),
-          "anthropic/claude-haiku-5.5": (0.10, 0.50), "gpt-4.1-mini": (0.40, 1.60)}
+          "anthropic/claude-haiku-5.5": (0.10, 0.50), "gpt-4.1-mini": (0.40, 1.60),
+          "meta-llama/llama-4-scout-17b-16e-instruct": (0.11, 0.34)}  # Groq list price, check console.groq.com
 AIPIPE_OPENROUTER = "https://aipipe.org/openrouter/v1/chat/completions"  # model ids with a "/" (anthropic/..., google/...)
 AIPIPE_OPENAI = "https://aipipe.org/openai/v1/chat/completions"  # plain OpenAI model ids
 
@@ -27,6 +28,8 @@ Rules:
 - doc_type: "nameplate" (equipment rating plate), "packing_slip" (delivery note / packing list),
   "delivery_tag" (shipping or equipment tag label), "room_tag" (room or door sign), or "unknown" (anything else,
   including photos that are too blurred to read).
+- model: the manufacturer's model, type or part number only (labelled Model, Type, Typ, Tipo, Cat. No., Part No., P/N
+  or (P)), without the label word. Never a description such as "CHARGER, 350 kVA". If no such code is printed, null.
 - tag: a project equipment tag such as "CH-2" or "PDU-A3" only if a tag label or sticker shows one.
 - room_id: only for room signs, exactly as printed (e.g. "L3-PR-02").
 - ratings: one entry per printed rating. Use these lowercase names where they fit: voltage, capacity, sccr,
@@ -86,17 +89,20 @@ def _post_json(url: str, headers: dict, body: dict) -> dict:
 class AIPipeExtractor:
     """Same job through AI Pipe (OpenAI-style chat API), for users without an Anthropic key."""
 
+    url: str | None = None  # None: route by model id (AI Pipe's OpenRouter or OpenAI proxy)
+    response_format: dict | None = None  # None: the Extraction JSON schema
+
     def __init__(self, model: str = "gpt-4.1-mini", token: str | None = None, post=_post_json):
         self.model, self.post = model, post
         self.token = token or os.environ["AIPIPE_TOKEN"]
 
     def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]:
         data_url = f"data:{media_type};base64,{base64.standard_b64encode(image).decode()}"
-        via_openrouter = "/" in self.model
+        via_openrouter = self.url is None and "/" in self.model
         body = {
             "model": self.model,
             "max_tokens": 4000,
-            "response_format": {"type": "json_schema",
+            "response_format": self.response_format or {"type": "json_schema",
                                 "json_schema": {"name": "extraction", "schema": Extraction.model_json_schema()}},
             "messages": [
                 {"role": "system", "content": PROMPT + "\nReply with one JSON object that matches the schema, nothing else."},
@@ -106,7 +112,7 @@ class AIPipeExtractor:
         }
         if via_openrouter:
             body["usage"] = {"include": True}  # OpenRouter returns the real cost
-        resp = self.post(AIPIPE_OPENROUTER if via_openrouter else AIPIPE_OPENAI, {"Authorization": f"Bearer {self.token}", "User-Agent": "plumbline/0.1"}, body)
+        resp = self.post(self.url or (AIPIPE_OPENROUTER if via_openrouter else AIPIPE_OPENAI), {"Authorization": f"Bearer {self.token}", "User-Agent": "plumbline/0.1"}, body)
         u = resp.get("usage") or {}
         usage = {"input_tokens": u.get("prompt_tokens", 0), "output_tokens": u.get("completion_tokens", 0),
                  "model": self.model, "served_model": resp.get("model"), "requested_model": self.model}
@@ -121,6 +127,49 @@ class AIPipeExtractor:
             return Extraction.empty(), {**usage, "refused": True}
 
 
+class GroqExtractor(AIPipeExtractor):
+    """Groq's OpenAI-compatible API with a vision model; used as the fallback when AI Pipe fails."""
+
+    DEFAULT_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    response_format = {"type": "json_object"}  # the schema is given in the prompt; absent fields are filled after
+
+    def __init__(self, model: str | None = None, token: str | None = None, post=_post_json):
+        super().__init__(model or self.DEFAULT_MODEL, token or os.environ["GROQ_API_KEY"], post)
+
+
+try:  # provider failures: urllib's HTTPError/URLError/timeouts are OSErrors; the Anthropic SDK has its own
+    import anthropic
+
+    _PROVIDER_ERRORS: tuple = (OSError, anthropic.APIError)
+except ImportError:
+    _PROVIDER_ERRORS = (OSError,)
+
+
+class FallbackExtractor:
+    """Try each provider in turn: a network/HTTP error or an unusable reply moves on to the next one."""
+
+    def __init__(self, *extractors):
+        self.extractors = extractors
+        self.model = extractors[0].model
+
+    def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]:
+        tried, spent, last_error = [], 0.0, None
+        for ex in self.extractors:
+            try:
+                result, usage = ex(image, media_type)
+            except _PROVIDER_ERRORS as e:
+                tried.append(ex.model)
+                last_error = e
+                continue
+            spent += cost_usd(usage)
+            if usage.get("refused") and ex is not self.extractors[-1]:
+                tried.append(ex.model)
+                continue
+            return result, {**usage, "cost_usd": spent, **({"fallback_from": tried} if tried else {})}
+        raise last_error
+
+
 def _fill_absent(d: dict) -> dict:
     """Non-strict JSON mode lets the model skip fields that do not apply; absent means not visible (null / empty)."""
     blank = Extraction.empty().model_dump()
@@ -128,11 +177,15 @@ def _fill_absent(d: dict) -> dict:
 
 
 def make_extractor():
-    """PLUMBLINE_PROVIDER=aipipe (needs AIPIPE_TOKEN) or anthropic (default, needs ANTHROPIC_API_KEY); PLUMBLINE_MODEL overrides."""
+    """PLUMBLINE_PROVIDER = anthropic (default, ANTHROPIC_API_KEY) | aipipe (AIPIPE_TOKEN) | groq (GROQ_API_KEY).
+    PLUMBLINE_MODEL overrides the model. With GROQ_API_KEY set, Groq is the automatic fallback."""
     model = os.environ.get("PLUMBLINE_MODEL")
-    if os.environ.get("PLUMBLINE_PROVIDER", "anthropic") == "aipipe":
-        return AIPipeExtractor(**({"model": model} if model else {}))
-    return ClaudeExtractor(**({"model": model} if model else {}))
+    provider = os.environ.get("PLUMBLINE_PROVIDER", "anthropic")
+    if provider == "groq":
+        return GroqExtractor(model)
+    primary = AIPipeExtractor(**({"model": model} if model else {})) if provider == "aipipe"         else ClaudeExtractor(**({"model": model} if model else {}))
+    # GROQ_API_KEY set: Groq takes over whenever the primary provider fails
+    return FallbackExtractor(primary, GroqExtractor(os.environ.get("PLUMBLINE_GROQ_MODEL"))) if os.environ.get("GROQ_API_KEY") else primary
 
 
 class FakeExtractor:

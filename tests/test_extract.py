@@ -110,3 +110,78 @@ def test_aipipe_reply_missing_non_applicable_fields_still_parses():
     ex, usage = AIPipeExtractor(token="t", post=post)(b"img", "image/png")
     assert ex.model.value == "OT-2500-DRY" and ex.tag.value == "XFMR-1"
     assert ex.po_ref.value is None and ex.lines == [] and "refused" not in usage
+
+
+def _reply(ex, cost=None):
+    u = {"prompt_tokens": 1000, "completion_tokens": 100}
+    if cost is not None:
+        u["cost"] = cost
+    return {"choices": [{"message": {"content": ex.model_dump_json()}}], "usage": u}
+
+
+def test_groq_request_shape():
+    from plumbline.extract import GroqExtractor
+
+    sent = {}
+
+    def post(url, headers, body):
+        sent.update(url=url, headers=headers, body=body)
+        return _reply(plate("MS 711-2"))
+
+    ex, usage = GroqExtractor(token="g", post=post)(b"img", "image/jpeg")
+    assert ex.model.value == "MS 711-2"
+    assert sent["url"] == "https://api.groq.com/openai/v1/chat/completions"
+    assert sent["headers"]["Authorization"] == "Bearer g"
+    assert sent["body"]["response_format"] == {"type": "json_object"}
+
+
+def test_fallback_on_network_error_uses_next_provider():
+    import urllib.error
+
+    from plumbline.extract import AIPipeExtractor, FallbackExtractor, GroqExtractor
+
+    def down(url, headers, body):
+        raise urllib.error.HTTPError(url, 402, "Payment Required", {}, None)
+
+    fb = FallbackExtractor(AIPipeExtractor(token="a", post=down),
+                           GroqExtractor(token="g", post=lambda u, h, b: _reply(plate("NKT 115-4"))))
+    ex, usage = fb(b"img", "image/jpeg")
+    assert ex.model.value == "NKT 115-4"
+    assert usage["model"] == GroqExtractor.DEFAULT_MODEL and usage["fallback_from"] == ["gpt-4.1-mini"]
+
+
+def test_fallback_after_unparseable_reply_counts_both_costs():
+    from plumbline.extract import AIPipeExtractor, FallbackExtractor, GroqExtractor
+
+    bad = lambda u, h, b: {"choices": [{"message": {"content": "not json"}}], "usage": {"prompt_tokens": 1000, "completion_tokens": 0}}
+    fb = FallbackExtractor(AIPipeExtractor(token="a", post=bad),
+                           GroqExtractor(token="g", post=lambda u, h, b: _reply(plate("X1"), cost=0.0002)))
+    ex, usage = fb(b"img", "image/jpeg")
+    assert ex.model.value == "X1" and "refused" not in usage
+    assert abs(cost_usd(usage) - (1000 * 0.40 / 1e6 + 0.0002)) < 1e-12
+
+
+def test_all_providers_fail_raises_last_error():
+    import urllib.error
+
+    import pytest
+
+    from plumbline.extract import AIPipeExtractor, FallbackExtractor, GroqExtractor
+
+    def down(url, headers, body):
+        raise urllib.error.URLError("offline")
+
+    with pytest.raises(urllib.error.URLError):
+        FallbackExtractor(AIPipeExtractor(token="a", post=down), GroqExtractor(token="g", post=down))(b"i", "image/jpeg")
+
+
+def test_make_extractor_adds_groq_fallback(monkeypatch):
+    from plumbline.extract import FallbackExtractor, GroqExtractor, make_extractor
+
+    monkeypatch.setenv("PLUMBLINE_PROVIDER", "aipipe")
+    monkeypatch.setenv("AIPIPE_TOKEN", "a")
+    monkeypatch.setenv("GROQ_API_KEY", "g")
+    fb = make_extractor()
+    assert isinstance(fb, FallbackExtractor) and isinstance(fb.extractors[1], GroqExtractor)
+    monkeypatch.delenv("GROQ_API_KEY")
+    assert not isinstance(make_extractor(), FallbackExtractor)

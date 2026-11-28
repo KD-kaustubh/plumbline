@@ -60,7 +60,8 @@ def main():
     s.update(model=a.model, mean_latency_s=round(statistics.mean(lat), 2),
              p90_latency_s=round(sorted(lat)[int(0.9 * (len(lat) - 1))], 2),
              mean_cost_usd=round(cost / len(cases), 4), total_cost_usd=round(cost, 4), details=details)
-    out = ROOT / f"results_{a.model.replace('/', '_')}.json"
+    stem = Path(a.cases).stem.replace("cases_", "")
+    out = ROOT / f"results_{stem}_{a.model.replace('/', '_')}.json"
     out.write_text(json.dumps(s, indent=2), encoding="utf-8")
     print(f"\nexact {s['exact_cases']}/{s['cases']}  false-MATCH {s['false_match']}  "
           f"CANNOT_MATCH rate {s['cannot_match_rate']:.0%}  latency mean {s['mean_latency_s']}s p90 {s['p90_latency_s']}s  "

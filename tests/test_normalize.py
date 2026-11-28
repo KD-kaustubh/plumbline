@@ -37,3 +37,13 @@ def test_letter_ocr_slip_still_links():
 def test_non_latin_letters_are_kept():
     assert norm("ВГС-375/49-28") == "ВГС3754928"
     assert score("ВГС-375/49-28", "375-49-28") < FUZZY_MIN
+
+
+def test_label_word_around_model_still_links():
+    assert score("FRAME MS 711-2", "MS 711-2") >= FUZZY_MIN
+    assert score("(P) 1450758-01-E", "1450758-01-E") >= FUZZY_MIN
+
+
+def test_containment_needs_same_digits_and_a_digit():
+    assert score("MS 711-2 X", "MS 711-3") < FUZZY_MIN   # digits differ
+    assert score("TSA TYPE", "TSA") < FUZZY_MIN           # no digit: exact read required
