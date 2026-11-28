@@ -87,7 +87,9 @@ def _spec_findings(ex: Extraction, rec: Records, tags: list[str], photo_ref: str
         got, want = _num(rating.value.value), _num(target)
         if req["op"] == "eq":
             numeric = re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", target or "") and got is not None
-            ok = abs(got - want) < 1e-6 if numeric else norm(rating.value.value) == norm(target)
+            # a dual-rated plate ("230/400 V") meets the spec when any of its ratings does
+            nums = re.findall(r"-?\d+(?:\.\d+)?", rating.value.value.replace(",", ""))
+            ok = any(abs(float(x) - want) < 1e-6 for x in nums) if numeric else norm(rating.value.value) == norm(target)
         elif got is None or want is None:
             continue
         else:

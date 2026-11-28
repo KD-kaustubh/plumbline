@@ -32,3 +32,8 @@ def test_one_digit_difference_is_a_different_model():
 def test_letter_ocr_slip_still_links():
     assert score("HA-CW150", "HA-CW15O") == 1.0
     assert score("KE-SB4000", "KE SB 4OOO") == 1.0
+
+
+def test_non_latin_letters_are_kept():
+    assert norm("ВГС-375/49-28") == "ВГС3754928"
+    assert score("ВГС-375/49-28", "375-49-28") < FUZZY_MIN

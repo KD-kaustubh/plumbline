@@ -129,3 +129,9 @@ def test_blank_scheduled_capacity_is_skipped(alpha):
     low = [("capacity", "850", "TR")]
     v = judge_nameplate(plate("ATC-0910-W", "CH-1", ratings=low), alpha, "L4-PR-01", "IMG_1")
     assert v.status == "MATCH"
+
+
+def test_dual_voltage_plate_meets_single_voltage_spec(alpha):
+    r = [("voltage", "230/4160", "V")]
+    v = judge_nameplate(plate("ATC-0910-W", "CH-1", ratings=r), alpha, "L4-PR-01", "IMG_1")
+    assert "SPEC_DEVIATION" not in codes(v)

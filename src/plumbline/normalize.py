@@ -10,7 +10,7 @@ _OCR_DIGIT = {"O": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
 
 def norm(s: str | None) -> str:
     """Uppercase, drop non-alphanumerics, fix letter-for-digit OCR slips next to digits."""
-    t = re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+    t = "".join(c for c in (s or "").upper() if c.isalnum())  # keeps non-Latin letters (Cyrillic, Greek)
     while True:  # repeat so runs like "4OOO" convert fully
         out = []
         for i, ch in enumerate(t):
