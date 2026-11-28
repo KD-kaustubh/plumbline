@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { ItemVerdict } from "../api";
 import { Mark } from "../Mark";
-import { Tag } from "../Tag";
+import { STATUS, Tag } from "../Tag";
 import { HeroFilm } from "./HeroFilm";
 import "./landing.css";
 
@@ -24,22 +24,27 @@ const SAMPLE: ItemVerdict = {
 };
 
 const STEPS = [
-  { t: "Photograph", d: "Point the phone at a nameplate, a packing slip or the room sign. Up to six photos in one check." },
-  { t: "Read", d: "The model only transcribes: model number, tag, ratings, quantities, each with a confidence and where it sits in the photo." },
-  { t: "Link", d: "Plain code matches the reading to your purchase order line, the drawing schedule, the submittal log and the spec." },
-  { t: "Decide", d: "Each item gets one verdict. If the reading is weak or two lines fit, it hands the item to a person." },
-  { t: "Draft", d: "A hold tag, a shortage claim, a back-order request or an RFI, written from the evidence and waiting for approval." },
+  { t: "Photograph the item", d: "Point the phone at a nameplate, a packing slip or the room sign. Up to six photos in one check." },
+  { t: "Read the plate or slip", d: "The model only transcribes: model number, tag, ratings, quantities, each with a confidence and where it sits in the photo." },
+  { t: "Link it to your records", d: "Plain code matches the reading to your purchase order line, the drawing schedule, the submittal log and the spec." },
+  { t: "Decide one verdict", d: "Each item gets one verdict. If the reading is weak or two lines fit, it hands the item to a person." },
+  { t: "Draft the next step", d: "A hold tag, a shortage claim, a back-order request or an RFI, written from the evidence and waiting for approval." },
 ];
 
 const VERDICTS = [
-  { w: "OK", tone: "ok", m: "Right item, right room, approved, meets spec." },
-  { w: "WRONG ROOM", tone: "red", m: "The drawing schedules it somewhere else. Hold it." },
-  { w: "NOT APPROVED", tone: "red", m: "Latest submittal is pending, rejected or for another model." },
-  { w: "OFF SPEC", tone: "red", m: "A nameplate rating misses the spec or the schedule." },
-  { w: "SHORT", tone: "red", m: "Received to date is below the order, summed across slips." },
-  { w: "OVER", tone: "red", m: "More arrived than was ordered on that line." },
-  { w: "CHECK BY HAND", tone: "ask", m: "Unreadable, not on any order, or two lines fit. A person decides." },
-];
+  { c: "MATCH", w: "OK", tone: "ok", m: "Right item, right room, approved, meets spec." },
+  { c: "WRONG_LOCATION", w: "WRONG ROOM", tone: "red", m: "The drawing schedules it somewhere else. Hold it." },
+  { c: "NOT_APPROVED", w: "NOT APPROVED", tone: "red", m: "Latest submittal is pending, rejected or for another model." },
+  { c: "SPEC_DEVIATION", w: "OFF SPEC", tone: "red", m: "A nameplate rating misses the spec or the schedule." },
+  { c: "SHORT", w: "SHORT", tone: "red", m: "Received to date is below the order, summed across slips." },
+  { c: "OVER", w: "OVER", tone: "red", m: "More arrived than was ordered on that line." },
+  { c: "CANNOT_MATCH", w: "CHECK BY HAND", tone: "ask", m: "Unreadable, not on any order, or two lines fit. A person decides." },
+] as const;
+
+const MEASURED = [
+  ["OK", 0.94, 1.0], ["NOT APPROVED", 1.0, 1.0], ["OFF SPEC", 1.0, 1.0],
+  ["SHORT", 1.0, 1.0], ["CHECK BY HAND", 1.0, 1.0], ["WRONG ROOM", 1.0, 0.83],
+] as const;
 
 function Counter({ to, decimals = 0, prefix = "", suffix = "" }: { to: number; decimals?: number; prefix?: string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -74,7 +79,7 @@ function Chapters() {
           </li>
         ))}
       </ol>
-      <div className="chapters__stage" aria-hidden="true">
+      <div className="chapters__stage">
         <div className="sheet-frame">
           <div className="sheet-frame__head mono">STEP {on + 1} OF 5</div>
           <motion.div key={on} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="stage">
@@ -142,7 +147,7 @@ export function Landing() {
       <main id="main">
         <section className="hero" data-enter>
           <div className="wrap hero__in">
-            <motion.div className="hero__copy" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <motion.div className="hero__copy hero-text" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <h1>Site checks for data-centre builds: photo in, cited verdict out.</h1>
               <p className="lede">Plumbline reads a nameplate, packing slip or room sign and checks it against your purchase orders, submittals, spec and drawings. Every answer names the row it came from. When it cannot match, it says so.</p>
               <p className="fact mono">34 of 35 held-out checks right, at $0.0013 each</p>
@@ -207,7 +212,22 @@ export function Landing() {
                 <li>Nothing outside your records is ever named</li>
               </ul>
             </div>
-            <div className="evidence"><Tag v={SAMPLE} /></div>
+            <div className="evidence">
+              <svg viewBox="0 0 400 170" className="evidence__shot" role="img" aria-label="The nameplate photo with the model number the model read boxed in red">
+                <rect x="1" y="1" width="398" height="168" className="es-bg" />
+                <rect x="30" y="18" width="340" height="134" rx="6" className="es-plate" />
+                <text x="48" y="48" className="es-t es-t--b">ARCTON THERMAL</text>
+                <text x="48" y="78" className="es-t">MODEL NO.</text>
+                <text x="170" y="78" className="es-t es-t--m">ATC-0910-W</text>
+                <text x="48" y="106" className="es-t">CAPACITY</text>
+                <text x="170" y="106" className="es-t es-t--m">900 TR</text>
+                <rect x="290" y="112" width="64" height="28" className="es-sticker" />
+                <text x="300" y="132" className="es-t es-t--m">CH-2</text>
+                <rect x="162" y="60" width="128" height="26" className="es-box" />
+                <rect x="284" y="106" width="76" height="40" className="es-box" />
+              </svg>
+              <Tag v={SAMPLE} />
+            </div>
           </div>
         </section>
 
@@ -215,13 +235,17 @@ export function Landing() {
           <div className="wrap">
             <h2>Seven verdicts, each with a next step</h2>
             <ul className="verdicts">
-              {VERDICTS.map((v) => (
+              {VERDICTS.map((v) => {
+                const I = STATUS[v.c].icon;
+                return (
                 <li key={v.w} className={`vt vt--${v.tone}`}>
                   <span className="vt__hole" aria-hidden="true" />
+                  <I size={26} aria-hidden="true" className="vt__icon" />
                   <strong>{v.w}</strong>
                   <span>{v.m}</span>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         </section>
@@ -261,6 +285,12 @@ export function Landing() {
               <div><dt>Cost per check</dt><dd><Counter to={0.0013} decimals={4} prefix="$" /></dd></div>
               <div><dt>Tests passing</dt><dd><Counter to={72} /></dd></div>
             </dl>
+            <table className="measured">
+              <caption className="sr-only">Precision and recall per verdict on held-out Project Beta</caption>
+              <thead><tr><th scope="col">Verdict</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead>
+              <tbody>{MEASURED.map(([w, p, r]) => (
+                <tr key={w}><th scope="row">{w}</th><td className="mono">{p.toFixed(2)}</td><td className="mono">{r.toFixed(2)}</td></tr>))}</tbody>
+            </table>
             <div className="close">
               <p className="close__line">Check your first delivery from your phone, at the gate or in the plant room.</p>
               <Link className="btn btn--primary" to="/app">Start a check <ArrowRight size={20} aria-hidden="true" /></Link>
@@ -272,7 +302,7 @@ export function Landing() {
       <footer className="foot">
         <div className="wrap foot__in">
           <span className="brand"><Mark size={22} /> Plumbline</span>
-          <span>Built for the Kaya AI Grand Challenge 2026. Sample data is synthetic.</span>
+          <span>Built for the Kaya AI Grand Challenge 2026. Project data shown here is synthetic and documented in the repository.</span>
           <a href={REPO}><GitBranch size={18} aria-hidden="true" /> Source code</a>
         </div>
       </footer>
