@@ -47,7 +47,7 @@
 .f-cam { fill: var(--ink); }
 .f-link { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 5; }
 .f-chip { fill: var(--paper); stroke: var(--line); stroke-width: 2; }
-.f-sheet { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.f-sheet { fill: none; stroke: var(--ink); stroke-width: 2; }
 .f-room { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .f-eq { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
 .f-eq--hit { stroke: var(--line); stroke-width: 3; }

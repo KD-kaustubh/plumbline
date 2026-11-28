@@ -43,7 +43,7 @@ export function HeroFilm() {
           {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
         </button>
       </div>
-      <svg viewBox="0 0 900 560" className="film__svg" role="img" aria-hidden="true">
+      <svg viewBox="0 0 900 560" className="film__svg sheet-grid" role="img" aria-hidden="true">
         {/* phone with the nameplate photo */}
         <g>
           <rect x="24" y="20" width="250" height="520" rx="34" className="f-phone" />
