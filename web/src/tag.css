@@ -1,0 +1,32 @@
+/* A verdict as a site tag on a drawing sheet: punched hole, status word, red-line ring on flags. */
+.tag {
+  position: relative; display: block; width: 100%; text-align: left;
+  padding: 18px 20px 16px 54px;
+  background: var(--sheet); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 4px 16px 16px 4px;
+  font: inherit;
+}
+button.tag { cursor: pointer; transition: transform 140ms ease-out; }
+button.tag:hover { transform: translateY(-2px); }
+.tag__hole { position: absolute; left: 18px; top: 24px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.tag--red { background: var(--hivis); color: var(--on-hivis); border-color: var(--on-hivis); }
+.tag--red .tag__hole { box-shadow: inset 0 0 0 1.5px var(--on-hivis); }
+.tag__head { display: flex; align-items: center; gap: 10px; }
+.tag__word { position: relative; margin: 0; font: 650 24px/1.1 var(--display); letter-spacing: -0.01em; }
+.tag--ok .tag__icon { color: var(--ok); }
+.tag--ask .tag__icon, .tag--ask .tag__word { color: var(--ask); }
+.tag__ring { position: absolute; left: 0; bottom: -10px; width: 100%; height: 10px; overflow: visible; pointer-events: none; }
+.tag--red .tag__word { padding-bottom: 6px; }
+.tag__ring path { fill: none; stroke: var(--redline); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tag--red .tag__ring path { stroke: #c8261b; }
+.tag__codes { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 500; }
+.tag__msg { margin: 8px 0 0; }
+.tag__evidence { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px dashed currentColor; display: grid; gap: 8px; }
+.tag__evidence li { display: grid; grid-template-columns: 18px 1fr; column-gap: 10px; font-size: 15px; }
+.tag__evidence svg { margin-top: 2px; }
+.tag__evidence code { overflow-wrap: anywhere; font-weight: 500; }
+.tag__detail { grid-column: 2; opacity: 0.8; }
+.tag__conf { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
+.tag__more { text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.tag--compact { padding-top: 14px; padding-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { button.tag { transition: none; } button.tag:hover { transform: none; } }

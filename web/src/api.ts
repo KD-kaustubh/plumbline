@@ -34,3 +34,21 @@ export async function shrink(file: File): Promise<{ data: string; media_type: st
   const url = canvas.toDataURL("image/jpeg", 0.85);
   return { data: url.split(",")[1], media_type: "image/jpeg", url };
 }
+
+export interface LedgerLine { po_ref: string; model: string; description: string; ordered: number; received: number; status: Code }
+
+export async function getFlags(): Promise<ItemVerdict[]> {
+  return json(await fetch("/api/flags"));
+}
+
+export async function getLedger(): Promise<LedgerLine[]> {
+  return json(await fetch("/api/ledger"));
+}
+
+/** First 8 hex chars of SHA-256 of the uploaded bytes: the server's photo ref is IMG_<these>. Null where crypto.subtle is missing (plain http on a LAN). */
+export async function photoRef(b64: string): Promise<string | null> {
+  if (!crypto?.subtle) return null;
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return "IMG_" + [...hash.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
