@@ -10,13 +10,27 @@ export function EvidenceSheet({ v, photos, drafts, onClose }: {
 }) {
   const still = useReducedMotion();
   const close = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const done = useRef(onClose);
+  done.current = onClose;
   const [copied, setCopied] = useState(-1);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const scroll = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // the page behind stays put
     close.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return done.current();
+      if (e.key !== "Tab" || !dialog.current) return;
+      // keep Tab inside the sheet
+      const f = [...dialog.current.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])")];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", keys);
+    return () => { window.removeEventListener("keydown", keys); document.body.style.overflow = scroll; opener?.focus(); };
+  }, []); // once per opening: re-running would steal focus and lose the opener
 
   const evidence = v.findings.flatMap((f) => f.evidence);
   const shot = evidence.find((e) => e.source === "photo");
@@ -33,7 +47,7 @@ export function EvidenceSheet({ v, photos, drafts, onClose }: {
 
   return (
     <div className="sheet-wrap" onClick={onClose}>
-      <motion.div role="dialog" aria-modal="true" aria-labelledby="sheet-title" className="sheet"
+      <motion.div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="sheet-title" className="sheet"
         initial={still ? false : { y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 40 }}
         onClick={(e) => e.stopPropagation()}>
         <div className="sheet__head">

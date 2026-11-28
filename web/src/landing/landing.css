@@ -18,9 +18,9 @@
 
 /* hero */
 .hero { min-height: 100svh; display: flex; align-items: center; padding: 104px 0 40px; }
-.hero__in, .split, .chapters { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.hero__copy, .chapters__list { grid-column: span 5; }
-.hero__visual, .chapters__stage { grid-column: span 7; }
+.hero__in, .split, .steps__row, .results-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.hero__copy, .steps__text { grid-column: span 5; }
+.hero__visual, .steps__ui { grid-column: span 7; }
 .split > * { grid-column: span 6; }
 .hero h1 { margin: 0; font: 450 clamp(38px, 4.6vw, 64px)/1.03 var(--display); letter-spacing: -0.04em; }
 .lede { margin: 22px 0 0; max-width: 46ch; font-size: 19px; color: var(--ink-soft); }
@@ -77,20 +77,15 @@
 .fig-stamp { fill: none; stroke: var(--redline); stroke-width: 3; }
 .fig-stamp-t { fill: var(--redline); font: 700 16px var(--display); letter-spacing: 0.08em; }
 
-/* how it works: pinned chapters */
-.chapters { margin-top: 40px; }
-.chapters__list { list-style: none; margin: 0; padding: 0; }
-.chapters__list li { min-height: 26svh; padding: 16px 0 20px; border-top: 2px solid var(--rule); color: var(--ink-soft); }
-.chapters__list li.is-on { color: var(--ink); border-top-color: var(--redline); }
-.chapters__n { color: var(--ink-soft); }
-.chapters__list h3 { margin: 4px 0 6px; font: 600 26px var(--display); letter-spacing: -0.02em; }
-.chapters__list p { margin: 0; max-width: 42ch; color: var(--ink-soft); }
-.chapters__stage { position: sticky; top: 120px; align-self: start; }
-.sheet-frame { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; box-shadow: 8px 8px 0 var(--ink); min-height: 340px; }
-.sheet-frame__head { padding: 10px 14px; border-bottom: 1.5px solid var(--ink); font-size: 13px; }
-.stage { padding: 24px; }
-.stage__cam { display: grid; justify-items: center; gap: 16px; }
-.stage__shot { width: 100%; max-width: 280px; padding: 40px 16px; text-align: center; background: #c9cfd3; color: #15181b; border: 2px solid #3b444b; font: 600 20px var(--mono); }
+/* how it works: five steps, each beside its own UI */
+.steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 20px; }
+.steps__row { padding-top: 16px; border-top: 2px solid var(--rule); align-items: center; }
+.steps__n { color: var(--ink); font-weight: 500; }
+.steps__text h3 { margin: 4px 0 6px; font: 600 24px var(--display); letter-spacing: -0.02em; }
+.steps__text p { margin: 0; max-width: 44ch; color: var(--ink-soft); }
+.steps__ui { padding: 20px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; min-height: 228px; display: grid; align-content: center; }
+.stage__cam { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.stage__shot { width: 100%; max-width: 240px; padding: 22px 16px; text-align: center; background: #c9cfd3; color: #15181b; border: 2px solid #3b444b; font: 600 20px var(--mono); }
 .stage__btn { display: inline-block; padding: 14px 26px; background: var(--hivis); color: var(--on-hivis); border: 2px solid var(--on-hivis); font-weight: 600; }
 .stage__read { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0; font-size: 16px; }
 .stage__read dt { color: var(--ink-soft); }
@@ -151,10 +146,15 @@
 .stats small { font-size: 0.45em; color: var(--ink-soft); }
 
 /* close + footer */
-.measured { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 15px; }
-.measured th, .measured td { padding: 8px 0; text-align: left; border-bottom: 1px dashed var(--rule); }
-.measured thead th { color: var(--ink-soft); font-weight: 500; }
-.close { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-top: 24px; border-top: 1.5px solid var(--ink); }
+.results-grid { margin-top: 28px; align-items: start; }
+.results-grid .stats { grid-column: span 7; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.results-grid .stats div:nth-child(2n) { border-right: 0; }
+.results-grid .stats div:nth-child(-n+2) { border-bottom: 1.5px solid var(--ink); }
+.chart { grid-column: span 5; display: block; width: 100%; height: auto; max-height: 280px; }
+.chart__l, .chart__k, .chart__v { fill: var(--ink); font: 13px var(--mono); }
+.chart__k { fill: var(--ink-soft); }
+.chart__p { fill: var(--line); } .chart__r { fill: var(--redline); }
+.close { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-top: 24px; border-top: 1.5px solid var(--ink); }
 .close__line { margin: 0; max-width: 40ch; font: 500 24px/1.3 var(--display); letter-spacing: -0.01em; }
 
 .foot { padding: 28px 0; border-top: 1.5px solid var(--ink); background: var(--sheet); }
@@ -163,18 +163,16 @@
 .foot a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
 @media (max-width: 960px) {
-  .hero__in > *, .split > *, .chapters > *, .foot__in > * { grid-column: 1 / -1 !important; }
+  .hero__in > *, .split > *, .steps__row > *, .results-grid > *, .foot__in > * { grid-column: 1 / -1 !important; }
   .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stats div:nth-child(2) { border-right: 0; }
-  .stats div:nth-child(-n+2) { border-bottom: 1.5px solid var(--ink); }
-  .chapters__stage { position: static; order: -1; }
-  .chapters__list li { min-height: 0; color: var(--ink); }
-  .band--tall { min-height: 100svh; }
   .nav nav a:not(.btn) { display: none; }
 }
 @media (max-width: 700px) { .cards3 { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
+  .nav__in { gap: 8px; }
+  .nav .btn--sm { min-height: 44px; padding: 0 12px; font-size: 15px; white-space: nowrap; }
+  .brand { font-size: 18px; }
   .verdicts, .stats { grid-template-columns: 1fr; }
   .stats div { border-right: 0; border-bottom: 1.5px solid var(--ink); }
   .stats div:last-child { border-bottom: 0; }

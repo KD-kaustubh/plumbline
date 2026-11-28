@@ -59,45 +59,34 @@ function Counter({ to, decimals = 0, prefix = "", suffix = "" }: { to: number; d
   return <span ref={ref}>{prefix}{v.toFixed(decimals)}{suffix}</span>;
 }
 
-function Chapters() {
-  const [on, setOn] = useState(0);
-  const refs = useRef<(HTMLLIElement | null)[]>([]);
-  useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setOn(Number((e.target as HTMLElement).dataset.i))),
-      { rootMargin: "-45% 0px -45% 0px" });
-    refs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, []);
+function Fragment({ i }: { i: number }) {
+  if (i === 0) return <div className="stage__cam"><span className="stage__shot">ATC-0910-W<br />CH-2</span><span className="stage__btn">Take photo</span></div>;
+  if (i === 1) return <dl className="stage__read mono">
+    <dt>doc_type</dt><dd>nameplate</dd><dt>model</dt><dd>ATC-0910-W <em>1.00</em></dd>
+    <dt>tag</dt><dd>CH-2 <em>1.00</em></dd><dt>capacity</dt><dd>900 TR <em>0.99</em></dd></dl>;
+  if (i === 2) return <ul className="stage__links mono">
+    <li>PO-4471#L1 <span>model match 1.00</span></li><li>M-401 schedule CH-2 <span>L4-PR-01</span></li>
+    <li>S-236416-01 rev 1 <span>APPROVED</span></li><li>23 64 16 §2.3.B <span>min 900 TR</span></li></ul>;
+  if (i === 3) return <Tag v={SAMPLE} compact />;
+  return <div className="stage__draft"><strong>HOLD CH-2: wrong location</strong>
+    <p>CH-2 is in L3-PR-02; drawings place it in L4-PR-01. Do not install. Confirm the destination on the drawing before moving it.</p>
+    <span className="mono">needs approval</span></div>;
+}
+
+function Steps() {
   return (
-    <div className="chapters">
-      <ol className="chapters__list">
-        {STEPS.map((s, i) => (
-          <li key={s.t} ref={(el) => { refs.current[i] = el; }} data-i={i} className={i === on ? "is-on" : ""}>
-            <span className="chapters__n mono">{String(i + 1).padStart(2, "0")}</span>
+    <ol className="steps">
+      {STEPS.map((s, i) => (
+        <li key={s.t} className="steps__row">
+          <div className="steps__text">
+            <span className="steps__n mono">{String(i + 1).padStart(2, "0")}</span>
             <h3>{s.t}</h3>
             <p>{s.d}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="chapters__stage">
-        <div className="sheet-frame">
-          <div className="sheet-frame__head mono">STEP {on + 1} OF 5</div>
-          <motion.div key={on} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="stage">
-            {on === 0 && <div className="stage__cam"><span className="stage__shot">ATC-0910-W<br />CH-2</span><span className="stage__btn">Take photo</span></div>}
-            {on === 1 && <dl className="stage__read mono">
-              <dt>doc_type</dt><dd>nameplate</dd><dt>model</dt><dd>ATC-0910-W <em>1.00</em></dd>
-              <dt>tag</dt><dd>CH-2 <em>1.00</em></dd><dt>capacity</dt><dd>900 TR <em>0.99</em></dd></dl>}
-            {on === 2 && <ul className="stage__links mono">
-              <li>PO-4471#L1 <span>model match 1.00</span></li><li>M-401 schedule CH-2 <span>L4-PR-01</span></li>
-              <li>S-236416-01 rev 1 <span>APPROVED</span></li><li>23 64 16 §2.3.B <span>min 900 TR</span></li></ul>}
-            {on === 3 && <div className="stage__tag"><Tag v={SAMPLE} compact /></div>}
-            {on === 4 && <div className="stage__draft"><strong>HOLD CH-2: wrong location</strong>
-              <p>CH-2 is in L3-PR-02; drawings place it in L4-PR-01. Do not install. Confirm the destination on the drawing before moving it.</p>
-              <span className="mono">needs approval</span></div>}
-          </motion.div>
-        </div>
-      </div>
-    </div>
+          </div>
+          <div className="steps__ui" data-ui aria-hidden="true"><Fragment i={i} /></div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -197,7 +186,7 @@ export function Landing() {
         <section className="band band--tall" id="how">
           <div className="wrap">
             <h2>How a check works</h2>
-            <Chapters />
+            <Steps />
           </div>
         </section>
 
@@ -212,7 +201,7 @@ export function Landing() {
                 <li>Nothing outside your records is ever named</li>
               </ul>
             </div>
-            <div className="evidence">
+            <div className="evidence" data-ui>
               <svg viewBox="0 0 400 170" className="evidence__shot" role="img" aria-label="The nameplate photo with the model number the model read boxed in red">
                 <rect x="1" y="1" width="398" height="168" className="es-bg" />
                 <rect x="30" y="18" width="340" height="134" rx="6" className="es-plate" />
@@ -234,7 +223,7 @@ export function Landing() {
         <section className="band" id="verdicts">
           <div className="wrap">
             <h2>Seven verdicts, each with a next step</h2>
-            <ul className="verdicts">
+            <ul className="verdicts" data-ui>
               {VERDICTS.map((v) => {
                 const I = STATUS[v.c].icon;
                 return (
@@ -279,18 +268,39 @@ export function Landing() {
           <div className="wrap">
             <h2>Measured on a project it never saw</h2>
             <p className="sub">Project Beta has different tags, rooms and makers, photographed clean and degraded. Its one false match, a room sign read by name, was fixed and re-checked.</p>
-            <dl className="stats">
-              <div><dt>Checks exactly right</dt><dd><Counter to={34} /><small>/35</small></dd></div>
-              <div><dt>Seconds per check</dt><dd><Counter to={6.4} decimals={1} /></dd></div>
-              <div><dt>Cost per check</dt><dd><Counter to={0.0013} decimals={4} prefix="$" /></dd></div>
-              <div><dt>Tests passing</dt><dd><Counter to={72} /></dd></div>
-            </dl>
-            <table className="measured">
-              <caption className="sr-only">Precision and recall per verdict on held-out Project Beta</caption>
+            <div className="results-grid">
+              <dl className="stats">
+                <div><dt>Checks exactly right</dt><dd><Counter to={34} /><small>/35</small></dd></div>
+                <div><dt>Seconds per check</dt><dd><Counter to={6.4} decimals={1} /></dd></div>
+                <div><dt>Cost per check</dt><dd><Counter to={0.0013} decimals={4} prefix="$" /></dd></div>
+                <div><dt>Tests passing</dt><dd><Counter to={72} /></dd></div>
+              </dl>
+              <svg viewBox="0 0 420 300" className="chart" role="img"
+                aria-label={"Precision and recall per verdict: " + MEASURED.map(([w, p, r]) => `${w} ${p.toFixed(2)} and ${r.toFixed(2)}`).join("; ")}>
+                <text x="0" y="14" className="chart__k">precision</text>
+                <rect x="78" y="5" width="14" height="10" className="chart__p" />
+                <text x="104" y="14" className="chart__k">recall</text>
+                <rect x="152" y="5" width="14" height="10" className="chart__r" />
+                {MEASURED.map(([w, p, r], i) => {
+                  const y = 40 + i * 42;
+                  return (
+                    <g key={w}>
+                      <text x="0" y={y + 13} className="chart__l">{w}</text>
+                      <rect x="150" y={y} width={250 * p} height="12" className="chart__p" />
+                      <text x={150 + 250 * p + 6 > 392 ? 392 : 150 + 250 * p + 6} y={y + 11} className="chart__v">{p < 1 ? p.toFixed(2) : ""}</text>
+                      <rect x="150" y={y + 15} width={250 * r} height="12" className="chart__r" />
+                      <text x={150 + 250 * r + 6 > 392 ? 392 : 150 + 250 * r + 6} y={y + 26} className="chart__v">{r < 1 ? r.toFixed(2) : ""}</text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+            <div className="sr-only"><table>
+              <caption>Precision and recall per verdict on held-out Project Beta</caption>
               <thead><tr><th scope="col">Verdict</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead>
               <tbody>{MEASURED.map(([w, p, r]) => (
-                <tr key={w}><th scope="row">{w}</th><td className="mono">{p.toFixed(2)}</td><td className="mono">{r.toFixed(2)}</td></tr>))}</tbody>
-            </table>
+                <tr key={w}><th scope="row">{w}</th><td>{p.toFixed(2)}</td><td>{r.toFixed(2)}</td></tr>))}</tbody>
+            </table></div>
             <div className="close">
               <p className="close__line">Check your first delivery from your phone, at the gate or in the plant room.</p>
               <Link className="btn btn--primary" to="/app">Start a check <ArrowRight size={20} aria-hidden="true" /></Link>
