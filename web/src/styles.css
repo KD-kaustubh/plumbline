@@ -6,6 +6,7 @@
   --line: #c9ced2;
   --hivis: #ffd400;
   --on-hivis: #15181b;
+  --stop-mark: #b42318; /* red on yellow, same in both themes */
   --ok: #1d7445;
   --stop: #b42318;
   --hold: #8a5a00;
@@ -125,13 +126,13 @@ select {
   background: var(--aluminium);
   box-shadow: inset 0 0 0 2px var(--line);
 }
-.tag--stop, .tag--hold { background: var(--hivis); color: #15181b; border-color: #15181b; }
-.tag--stop .tag__hole, .tag--hold .tag__hole { box-shadow: inset 0 0 0 2px #15181b; }
+.tag--stop, .tag--hold { background: var(--hivis); color: var(--on-hivis); border-color: var(--on-hivis); }
+.tag--stop .tag__hole, .tag--hold .tag__hole { box-shadow: inset 0 0 0 2px var(--on-hivis); }
 .tag__head { display: flex; align-items: center; gap: 10px; }
 .tag__word { margin: 0; font: 700 30px/1 var(--cond); letter-spacing: 0.01em; }
 .tag--ok .tag__icon { color: var(--ok); }
 .tag--ask .tag__icon, .tag--ask .tag__word { color: var(--ask); }
-.tag--stop .tag__word::after { content: ""; display: block; height: 4px; width: 56px; margin-top: 6px; background: #b42318; }
+.tag--stop .tag__word::after { content: ""; display: block; height: 4px; width: 56px; margin-top: 6px; background: var(--stop-mark); }
 .tag__codes { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .tag__msg { margin: 8px 0 0; }
 .tag__evidence { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px dashed currentColor; display: grid; gap: 8px; }
