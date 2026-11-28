@@ -1,0 +1,6 @@
+po_id,line,tags,description,manufacturer,model,qty,unit,spec_section,need_by
+PO-G301,1,EF-1;EF-2,Exhaust fan motor 0.37 kW,Malmbergs,MS 711-2,2,EA,23 34 00,2027-06-01
+PO-G301,2,SF-1,Supply fan motor 0.12 kW,VEM motors,W41R 56 G 2,1,EA,23 34 00,2027-06-01
+PO-G302,1,GEN-1,Standby generator 115 kW,Anton Piller,NKT 115-4,1,EA,26 32 13,2027-05-15
+PO-G302,2,TX-1,Distribution transformer 25 kVA,SIME,TSA,1,EA,26 12 00,2027-05-15
+PO-G303,1,EVC-1,EV charger cabinet 350 kVA,Tesla,1450758-01-E,1,EA,26 27 00,2027-07-01

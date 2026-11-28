@@ -1,0 +1,8 @@
+spec_section,clause,applies_to,parameter,op,value,unit
+23 34 00,2.2.A,EF,capacity,min,SCHEDULE,kW
+23 34 00,2.2.C,EF,voltage,eq,400,V
+23 34 00,2.2.C,SF,voltage,eq,400,V
+26 32 13,2.2.A,GEN,capacity,min,SCHEDULE,kW
+26 32 13,2.2.C,GEN,voltage,eq,400,V
+26 12 00,2.1.A,TX,capacity,min,SCHEDULE,kVA
+26 27 00,2.1.A,EVC,capacity,min,SCHEDULE,kVA

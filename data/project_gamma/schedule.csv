@@ -1,0 +1,7 @@
+tag,sheet,room_id,level,manufacturer,model,voltage,capacity,capacity_unit
+EF-1,M-0.10,G-PLANT,G,Malmbergs,MS 711-2,400,0.37,kW
+EF-2,M-0.10,G-PLANT,G,Malmbergs,MS 711-2,400,0.37,kW
+SF-1,M-0.10,G-PLANT,G,VEM motors,W41R 56 G 2,400,0.12,kW
+GEN-1,E-0.60,GEN-YARD,G,Anton Piller,NKT 115-4,400,115,kW
+TX-1,E-0.20,SUB-1,G,SIME,TSA,400,25,kVA
+EVC-1,E-0.90,P1,G,Tesla,1450758-01-E,480,350,kVA

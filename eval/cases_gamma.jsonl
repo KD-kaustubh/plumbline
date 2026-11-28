@@ -1,0 +1,14 @@
+{"id": "real_malmbergs_fan_motor", "images": ["real_photos/Motor_nameplate_Malmbergs.jpg"], "room_id": "G-PLANT", "expected": ["MATCH"]}
+{"id": "real_vem_supply_fan_motor", "images": ["real_photos/VEM_motor_Zwickau.png"], "room_id": "G-PLANT", "expected": ["MATCH"]}
+{"id": "real_piller_generator_right_room", "images": ["real_photos/Typenschild_Generator_1976.jpg"], "room_id": "GEN-YARD", "expected": ["MATCH"]}
+{"id": "real_piller_generator_wrong_room", "images": ["real_photos/Typenschild_Generator_1976.jpg"], "room_id": "UPS-ROOM", "expected": ["WRONG_LOCATION"]}
+{"id": "real_sime_transformer", "images": ["real_photos/Trasformatore_Tipo_TSA_4.jpg"], "room_id": "SUB-1", "expected": ["MATCH"]}
+{"id": "real_tesla_charger_pending", "images": ["real_photos/Tesla_V3_Supercharger_Nameplate.jpg"], "room_id": "P1", "expected": ["NOT_APPROVED"]}
+{"id": "real_transfix_no_model", "images": ["real_photos/High_voltage_transformer_Manufacturing_tablet.jpg"], "room_id": "SUB-1", "expected": ["CANNOT_MATCH"]}
+{"id": "real_repair_label_no_model", "images": ["real_photos/Power_transformer_decontaminated_Manufacturing_tablet.jpg"], "room_id": "SUB-1", "expected": ["CANNOT_MATCH"]}
+{"id": "real_teco_rusted_unreadable", "images": ["real_photos/Wuxi_TECO_Electric_Machinery_3_phase_induction_motor_plate_2.jpg"], "room_id": "G-PLANT", "expected": ["CANNOT_MATCH"]}
+{"id": "real_npk_not_on_order", "images": ["real_photos/NPK_GH_07_breaker_Manufacturing_tablet.jpg"], "room_id": "G-PLANT", "expected": ["CANNOT_MATCH"]}
+{"id": "real_cyrillic_generator_not_on_order", "images": ["real_photos/Darunta_Generator_Data_Plate_2_Turbine.jpg"], "room_id": "GEN-YARD", "expected": ["CANNOT_MATCH"]}
+{"id": "real_trane_chiller_not_on_order", "images": ["real_photos/Trane_AquaStream_3G_chiller_6.jpg"], "room_id": "G-PLANT", "expected": ["CANNOT_MATCH"]}
+{"id": "real_cast_resin_transformer_not_on_order", "images": ["real_photos/Typenschild_Gie_harztransformator_1975.jpg"], "room_id": "SUB-1", "expected": ["CANNOT_MATCH"]}
+{"id": "real_switch_cabinet_not_on_order", "images": ["real_photos/Typenschild_Schaltschrank_VEB_Starkstrom_Anlagenbau_Rostock.jpg"], "room_id": "SUB-1", "expected": ["CANNOT_MATCH"]}
