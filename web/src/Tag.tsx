@@ -53,7 +53,7 @@ export function Tag({ v }: { v: ItemVerdict }) {
             <li key={key}>
               <S.icon size={18} aria-hidden="true" />
               <span className="sr-only">{S.label}: </span>
-              <code>{e.ref}</code>
+              <code>{e.ref.replace(/ bbox\[.*\]$/, "")}</code>
               <span className="tag__detail">{e.detail}</span>
             </li>
           );

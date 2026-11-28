@@ -73,6 +73,22 @@ uv run python -m plumbline.render data/project_alpha out/alpha      # synthetic 
 uv run --env-file .env python -m plumbline.core data/project_alpha out/alpha/plates/CH-2.png L3-PR-02
 ```
 
+### Phone page
+
+A one-screen web page for the site team:
+1. Pick the room.
+2. Take photos.
+3. Tap Check.
+
+Each result shows as a site tag, with its sources listed underneath, plus draft actions to copy.
+
+```bash
+cd web && npm install && npm run build && cd ..
+uv run --env-file .env plumbline-web            # serves the page and API on port 8000
+```
+
+Open `http://<laptop-ip>:8000` on a phone on the same Wi-Fi. The camera button works over plain http. Photos are shrunk to a 1600 px long side before upload, which keeps model cost down. API: `GET /api/project`, `POST /api/check` (`{images:[{data, media_type}], room_id}` returns `CheckResult`), `GET /api/flags`.
+
 ### Environment
 
 | Variable | Default | Purpose |
