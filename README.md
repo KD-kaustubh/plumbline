@@ -102,7 +102,7 @@ Open `http://<laptop-ip>:8000` on a phone on the same Wi-Fi. The camera button w
 | `ANTHROPIC_API_KEY` | none | Claude API key (provider `anthropic`) |
 | `AIPIPE_TOKEN` | none | AI Pipe token from aipipe.org/login (provider `aipipe`) |
 | `GROQ_API_KEY` | none | Groq key from console.groq.com. When set, Groq is the automatic fallback: a failed or unusable reply from the main provider goes to Groq, and the result records `fallback_from` |
-| `PLUMBLINE_GROQ_MODEL` | `meta-llama/llama-4-scout-17b-16e-instruct` | Groq vision model |
+| `PLUMBLINE_GROQ_MODEL` | `qwen/qwen3.8-27b` | Groq vision model (Groq's free tier returns no cost, so Groq calls report $0) |
 
 ## MCP tools
 

@@ -132,7 +132,7 @@ def test_groq_request_shape():
     assert ex.model.value == "MS 711-2"
     assert sent["url"] == "https://api.groq.com/openai/v1/chat/completions"
     assert sent["headers"]["Authorization"] == "Bearer g"
-    assert sent["body"]["response_format"] == {"type": "json_object"}
+    assert sent["body"]["response_format"]["type"] == "json_schema"
 
 
 def test_fallback_on_network_error_uses_next_provider():
@@ -185,3 +185,24 @@ def test_make_extractor_adds_groq_fallback(monkeypatch):
     assert isinstance(fb, FallbackExtractor) and isinstance(fb.extractors[1], GroqExtractor)
     monkeypatch.delenv("GROQ_API_KEY")
     assert not isinstance(make_extractor(), FallbackExtractor)
+
+
+def test_post_json_waits_and_retries_on_429(monkeypatch):
+    import io
+    import json as _json
+    import urllib.error
+
+    from plumbline import extract
+
+    calls, slept = [], []
+
+    def fake_urlopen(req, timeout):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"retry-after": "2"}, io.BytesIO(b""))
+        return io.BytesIO(_json.dumps({"ok": True}).encode())
+
+    monkeypatch.setattr(extract.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(extract.time, "sleep", slept.append)
+    assert extract._post_json("https://x", {}, {}) == {"ok": True}
+    assert len(calls) == 3 and slept == [2.0, 2.0]

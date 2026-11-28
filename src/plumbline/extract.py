@@ -4,6 +4,8 @@ import base64
 import hashlib
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 from typing import Protocol
 
@@ -13,8 +15,8 @@ from plumbline.schema import Extraction
 
 # USD per million tokens (input, output), checked 2026-11-27
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00), "claude-haiku-5-5": (0.10, 0.50),
-          "anthropic/claude-haiku-5.5": (0.10, 0.50), "gpt-4.1-mini": (0.40, 1.60),
-          "meta-llama/llama-4-scout-17b-16e-instruct": (0.11, 0.34)}  # Groq list price, check console.groq.com
+          "anthropic/claude-haiku-5.5": (0.10, 0.50), "gpt-4.1-mini": (0.40, 1.60)}
+# shortcut: Groq models are not priced here (free tier; Groq returns no cost), so their cost reports as $0
 AIPIPE_OPENROUTER = "https://aipipe.org/openrouter/v1/chat/completions"  # model ids with a "/" (anthropic/..., google/...)
 AIPIPE_OPENAI = "https://aipipe.org/openai/v1/chat/completions"  # plain OpenAI model ids
 
@@ -80,10 +82,18 @@ class ClaudeExtractor:
         return resp.parsed_output, usage
 
 
-def _post_json(url: str, headers: dict, body: dict) -> dict:
+def _post_json(url: str, headers: dict, body: dict, tries: int = 4) -> dict:
+    """POST JSON; on 429 (rate limit) wait what the provider asks (max 60 s) and retry, then give up."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={**headers, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == tries - 1:
+                raise
+            wait = e.headers.get("retry-after") if e.headers else None
+            time.sleep(min(60.0, float(wait)) if wait and wait.replace(".", "", 1).isdigit() else 15.0 * (attempt + 1))
 
 
 class AIPipeExtractor:
@@ -91,6 +101,7 @@ class AIPipeExtractor:
 
     url: str | None = None  # None: route by model id (AI Pipe's OpenRouter or OpenAI proxy)
     response_format: dict | None = None  # None: the Extraction JSON schema
+    max_tokens = 4000
 
     def __init__(self, model: str = "gpt-4.1-mini", token: str | None = None, post=_post_json):
         self.model, self.post = model, post
@@ -101,7 +112,7 @@ class AIPipeExtractor:
         via_openrouter = self.url is None and "/" in self.model
         body = {
             "model": self.model,
-            "max_tokens": 4000,
+            "max_tokens": self.max_tokens,
             "response_format": self.response_format or {"type": "json_schema",
                                 "json_schema": {"name": "extraction", "schema": Extraction.model_json_schema()}},
             "messages": [
@@ -130,9 +141,9 @@ class AIPipeExtractor:
 class GroqExtractor(AIPipeExtractor):
     """Groq's OpenAI-compatible API with a vision model; used as the fallback when AI Pipe fails."""
 
-    DEFAULT_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+    DEFAULT_MODEL = "qwen/qwen3.8-27b"  # the vision model this account's Groq key lists (checked 2026-11-28)
     url = "https://api.groq.com/openai/v1/chat/completions"
-    response_format = {"type": "json_object"}  # the schema is given in the prompt; absent fields are filled after
+    max_tokens = 1500  # Groq counts max_tokens against the per-minute token limit (8000 on the free tier); a reply is ~500-900
 
     def __init__(self, model: str | None = None, token: str | None = None, post=_post_json):
         super().__init__(model or self.DEFAULT_MODEL, token or os.environ["GROQ_API_KEY"], post)
