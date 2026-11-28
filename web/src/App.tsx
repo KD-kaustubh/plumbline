@@ -34,7 +34,9 @@ export function App() {
     setBusy(true);
     setError("");
     try {
-      setResult(await check(photos.map(({ data, media_type }) => ({ data, media_type })), room || null));
+      const r = await check(photos.map(({ data, media_type }) => ({ data, media_type })), room || null);
+      setResult(r);
+      if (r.room_id && !room) setRoom(r.room_id); // a room sign sets the room for the next photos too
       setPhotos([]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The check failed. Try again.");
@@ -102,8 +104,14 @@ export function App() {
         {result && (
           <section className="results" aria-label="Results">
             <h2 className="summary">
-              {result.verdicts.length} item{result.verdicts.length === 1 ? "" : "s"} checked{result.room_id ? ` in ${result.room_id}` : ""}.{" "}
-              {flagged ? `${flagged} need${flagged === 1 ? "s" : ""} action.` : "All clear."}
+              {result.verdicts.length === 0
+                ? result.room_id
+                  ? `Room set to ${result.room_id}. Now photograph the equipment or packing slip.`
+                  : "No equipment found in these photos. Photograph a nameplate or packing slip."
+                : <>
+                    {result.verdicts.length} item{result.verdicts.length === 1 ? "" : "s"} checked{result.room_id ? ` in ${result.room_id}` : ""}.{" "}
+                    {flagged ? `${flagged} need${flagged === 1 ? "s" : ""} action.` : "All clear."}
+                  </>}
             </h2>
             <ol className="tags">
               <AnimatePresence>
