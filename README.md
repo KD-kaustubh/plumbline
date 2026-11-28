@@ -175,6 +175,22 @@ Both room-sign cases were re-run after the fix and now return `WRONG_LOCATION`. 
 
 Before this run, an earlier run exposed a parsing bug: replies that left out fields not relevant to the photo were rejected. That is also fixed and covered by a test.
 
+### Real photos (Project Gamma)
+
+There are 14 real nameplate photos from Wikimedia Commons, all openly licensed and credited in `eval/real_photos/credits.json`:
+- worn, rusted, embossed and non-English plates (motors, generators, transformers, a chiller, an EV charger cabinet);
+- checked against synthetic orders and drawings for the products I could read with confidence;
+- plates that can't be read or aren't on any order are expected to come back `CANNOT_MATCH`.
+
+| Model | Exactly right | False-MATCH | Time per check | Notes |
+|---|---|---|---|---|
+| `gpt-4.1-mini` via AI Pipe | 12 / 14 | 0 | 9.9 s | run before two fixes (label words around model codes, part numbers vs descriptions); both misses were safe `CANNOT_MATCH`; re-run due |
+| `qwen/qwen3.8-27b` via Groq free tier | 8 / 14 | 0 | 44.5 s | the fallback model: 3 rate-limit or request errors, weaker at reading model codes, never a wrong `MATCH` |
+
+The real photos also exposed two matching bugs, fixed with tests:
+- dual-rated plates ("230/400 V") were flagged as off spec;
+- Cyrillic model numbers were compared on their digits alone.
+
 ## Data
 
 All project data is synthetic and disclosed. Manufacturers and model numbers are fictional; spec numbering follows CSI MasterFormat. Photos are labels we render, print and photograph ourselves, with no people in frame. See [`data/README.md`](data/README.md).

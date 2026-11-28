@@ -1,0 +1,262 @@
+{
+  "per_code": {
+    "CANNOT_MATCH": {
+      "tp": 7,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.7,
+      "recall": 0.875
+    },
+    "ERROR": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "MATCH": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "NOT_APPROVED": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "WRONG_LOCATION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "false_match": 0,
+  "exact_cases": 8,
+  "cases": 14,
+  "cannot_match_rate": 0.7142857142857143,
+  "model": "qwen/qwen3.8-27b",
+  "mean_latency_s": 44.5,
+  "p90_latency_s": 58.18,
+  "mean_cost_usd": 0.0,
+  "total_cost_usd": 0.0,
+  "details": [
+    {
+      "id": "real_malmbergs_fan_motor",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "ERROR"
+      ],
+      "confidence": [],
+      "cost_usd": 0.0,
+      "messages": []
+    },
+    {
+      "id": "real_vem_supply_fan_motor",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_piller_generator_right_room",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_piller_generator_wrong_room",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "confidence": [
+        0.8
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "NKT 115-4 is in UPS-ROOM; drawings place it in GEN-YARD."
+      ]
+    },
+    {
+      "id": "real_sime_transformer",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "ERROR"
+      ],
+      "confidence": [],
+      "cost_usd": 0.0,
+      "messages": []
+    },
+    {
+      "id": "real_tesla_charger_pending",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_transfix_no_model",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_repair_label_no_model",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_teco_rusted_unreadable",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_npk_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_cyrillic_generator_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "ERROR"
+      ],
+      "confidence": [],
+      "cost_usd": 0.0,
+      "messages": []
+    },
+    {
+      "id": "real_trane_chiller_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_cast_resin_transformer_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_switch_cabinet_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    }
+  ]
+}
