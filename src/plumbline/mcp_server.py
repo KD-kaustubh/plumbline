@@ -71,13 +71,19 @@ def check_photos(image_paths: list[str], room_id: str | None = None) -> CheckRes
 @server.tool()
 def ledger_status(po_id: str) -> list[dict]:
     """Ordered vs received quantity for every line of a purchase order, from all packing slips checked so far."""
+    return [{k: v for k, v in line.items() if k != "description"} for line in po_lines(po_id)]
+
+
+def po_lines(po_id: str | None = None) -> list[dict]:
+    """Ordered vs received per PO line (all POs when po_id is None); shared by MCP and the web board."""
     rec, lg = load_records(PROJECT), _ledger()
     out = []
-    for row in (r for r in rec.po_lines if r["po_id"] == po_id):
+    for row in (r for r in rec.po_lines if po_id is None or r["po_id"] == po_id):
         ref = po_ref(row)
         got = lg.received(ref)
         status = "MATCH" if got == row["qty"] else ("SHORT" if got < row["qty"] else "OVER")
-        out.append({"po_ref": ref, "model": row["model"], "ordered": row["qty"], "received": got, "status": status})
+        out.append({"po_ref": ref, "model": row["model"], "description": row["description"],
+                    "ordered": row["qty"], "received": got, "status": status})
     return out
 
 

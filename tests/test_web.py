@@ -41,3 +41,27 @@ def test_rejects_bad_input(client):
     assert client.post("/api/check", json={"images": [{"data": "%%%", "media_type": "image/png"}]}).status_code == 400
     assert client.post("/api/check", json={"images": []}).status_code == 400
     assert client.post("/api/check", content=b"not json").status_code == 400
+
+
+def test_ledger_lists_every_po_line_with_received(client):
+    import base64 as _b
+    from conftest import slip
+    from plumbline.extract import FakeExtractor as _F, sha256 as _h
+    from plumbline import mcp_server as _m
+    _m._state["extractor"] = _F({_h(b"slip"): slip("PO-4473", [("VP-PDU300", 4, "2", None)])})
+    client.post("/api/check", json={"images": [{"data": _b.b64encode(b"slip").decode(), "media_type": "image/jpeg"}]})
+    rows = client.get("/api/ledger").json()
+    assert len(rows) == 20
+    l2 = next(r for r in rows if r["po_ref"] == "PO-4473#L2")
+    assert l2 == {"po_ref": "PO-4473#L2", "model": "VP-PDU300", "description": "Power distribution unit 300 kVA",
+                  "ordered": 6, "received": 4, "status": "SHORT"}
+
+
+def test_app_deep_link_serves_page_and_api_404_stays_json(client, tmp_path, monkeypatch):
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html>plumbline</html>")
+    monkeypatch.setattr(web, "DIST", dist)
+    c = TestClient(web.build_app())
+    assert "plumbline" in c.get("/app/board").text
+    assert c.get("/api/nope").status_code == 404

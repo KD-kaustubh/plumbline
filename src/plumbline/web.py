@@ -8,8 +8,9 @@ from pathlib import Path
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import JSONResponse
-from starlette.routing import Mount, Route
+from starlette.exceptions import HTTPException
+from starlette.responses import FileResponse, JSONResponse
+from starlette.routing import Route
 from starlette.staticfiles import StaticFiles
 
 from plumbline import core, mcp_server
@@ -73,10 +74,36 @@ async def flags(_: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(run))
 
 
-routes = [Route("/api/project", project), Route("/api/check", check, methods=["POST"]), Route("/api/flags", flags)]
-if DIST.is_dir():
-    routes.append(Mount("/", StaticFiles(directory=DIST, html=True)))
-app = Starlette(routes=routes)
+async def ledger(_: Request) -> JSONResponse:
+    def run():
+        with _lock:
+            return mcp_server.po_lines()
+
+    return JSONResponse(await run_in_threadpool(run))
+
+
+async def api_missing(_: Request) -> JSONResponse:
+    return JSONResponse({"error": "No such API route."}, status_code=404)
+
+
+def build_app() -> Starlette:
+    routes = [Route("/api/project", project), Route("/api/check", check, methods=["POST"]),
+              Route("/api/flags", flags), Route("/api/ledger", ledger), Route("/api/{rest:path}", api_missing)]
+    if DIST.is_dir():
+        static = StaticFiles(directory=DIST, html=True)
+
+        async def page(request: Request):
+            # app routes like /app/board are client-side: serve index.html for any path that is not a file
+            try:
+                return await static.get_response(request.path_params["path"] or "index.html", request.scope)
+            except HTTPException:
+                return FileResponse(DIST / "index.html")
+
+        routes.append(Route("/{path:path}", page))
+    return Starlette(routes=routes)
+
+
+app = build_app()
 
 
 def main() -> None:
