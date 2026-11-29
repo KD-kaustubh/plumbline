@@ -65,3 +65,11 @@ def test_app_deep_link_serves_page_and_api_404_stays_json(client, tmp_path, monk
     c = TestClient(web.build_app())
     assert "plumbline" in c.get("/app/board").text
     assert c.get("/api/nope").status_code == 404
+
+
+def test_checks_endpoint_lists_recent(client):
+    import base64 as _b
+    client.post("/api/check", json={"images": [{"data": _b.b64encode(b"plate").decode(), "media_type": "image/jpeg"}], "room_id": "L3-PR-02"})
+    rows = client.get("/api/checks?limit=5").json()
+    assert len(rows) == 1 and rows[0]["worst"] == "WRONG_LOCATION"
+    assert client.get("/api/checks?limit=abc").status_code == 400

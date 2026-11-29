@@ -82,13 +82,26 @@ async def ledger(_: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(run))
 
 
+async def checks(request: Request) -> JSONResponse:
+    try:
+        limit = min(200, max(1, int(request.query_params.get("limit", "50"))))
+    except ValueError:
+        return _bad("limit must be a whole number.")
+
+    def run():
+        with _lock:
+            return mcp_server._ledger().recent_checks(limit)
+
+    return JSONResponse(await run_in_threadpool(run))
+
+
 async def api_missing(_: Request) -> JSONResponse:
     return JSONResponse({"error": "No such API route."}, status_code=404)
 
 
 def build_app() -> Starlette:
     routes = [Route("/api/project", project), Route("/api/check", check, methods=["POST"]),
-              Route("/api/flags", flags), Route("/api/ledger", ledger), Route("/api/{rest:path}", api_missing)]
+              Route("/api/flags", flags), Route("/api/ledger", ledger), Route("/api/checks", checks), Route("/api/{rest:path}", api_missing)]
     if DIST.is_dir():
         static = StaticFiles(directory=DIST, html=True)
 

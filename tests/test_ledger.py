@@ -40,3 +40,23 @@ def test_checks_persist_and_flags_take_latest(tmp_path):
     assert [v.status for v in Ledger(p).open_flags()] == ["WRONG_LOCATION"]
     Ledger(p).save_check(res("b", "MATCH"))
     assert Ledger(p).open_flags() == []
+
+
+def test_recent_checks_newest_first_with_limit_and_worst(tmp_path):
+    from plumbline.schema import CheckResult, Evidence, Finding, ItemVerdict
+
+    def res(cid, statuses):
+        vs = [ItemVerdict(tag=f"T{i}", po_ref=None, status=s,
+                          findings=[Finding(code=s, message="m", evidence=[Evidence(source="po", ref="r", detail="d")])],
+                          confidence=0.9, needs_human=False) for i, s in enumerate(statuses)]
+        return CheckResult(check_id=cid, room_id="R1", verdicts=vs, actions=[], model="fake", cost_usd=0, latency_ms=1)
+
+    lg = Ledger(tmp_path / "l.db")
+    assert lg.recent_checks() == []
+    lg.save_check(res("a", ["MATCH"]))
+    lg.save_check(res("b", ["MATCH", "WRONG_LOCATION"]))
+    lg.save_check(res("c", []))
+    rows = lg.recent_checks(limit=2)
+    assert [r["check_id"] for r in rows] == ["c", "b"]
+    assert rows[0]["worst"] is None and rows[1]["worst"] == "WRONG_LOCATION"
+    assert rows[1]["at"] and rows[1]["room_id"] == "R1" and len(rows[1]["verdicts"]) == 2

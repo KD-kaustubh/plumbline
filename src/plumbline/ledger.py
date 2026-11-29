@@ -4,7 +4,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from plumbline.schema import CheckResult, Extraction, ItemVerdict
+from plumbline.schema import CheckResult, Extraction, ItemVerdict, worst
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS observations (sha256 TEXT PRIMARY KEY, at TEXT, room_id TEXT, extraction_json TEXT);
@@ -51,3 +51,13 @@ class Ledger:
             for i, v in enumerate(r.verdicts):
                 latest[v.tag or v.po_ref or f"{r.check_id}/{i}"] = v
         return [v for v in latest.values() if v.status != "MATCH"]
+
+    def recent_checks(self, limit: int = 50) -> list[dict]:
+        """Stored checks, newest first, each with its time and worst verdict (None when it judged no item)."""
+        rows = self.db.execute("SELECT at, result_json FROM checks ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
+        out = []
+        for at, js in rows:
+            r = CheckResult.model_validate_json(js).model_dump()
+            codes = [v["status"] for v in r["verdicts"]]
+            out.append({**r, "at": at, "worst": worst(codes) if codes else None})
+        return out
