@@ -1,0 +1,13 @@
+.plumb { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: var(--radius-lg); }
+.plumb__svg { width: 56px; height: 84px; flex: none; overflow: visible; }
+.plumb__beam { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.plumb__line { stroke: var(--ink-soft); stroke-width: 1.5; }
+.plumb__bob { fill: var(--hivis); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.plumb__tick { fill: none; stroke: var(--ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.is-settled .plumb__bob { fill: var(--ok); }
+.plumb__text { display: grid; gap: 2px; }
+.plumb__text strong { font: 600 18px var(--display); }
+.plumb__steps { font-size: 13px; color: var(--ink-soft); }
+.plumb--small { padding: 8px 14px; gap: 10px; }
+.plumb--small .plumb__svg { width: 32px; height: 48px; }
+.plumb--small .plumb__text strong { font-size: 15px; }

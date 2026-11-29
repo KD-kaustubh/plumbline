@@ -47,7 +47,7 @@ export function EvidenceSheet({ v, photos, drafts, onClose }: {
 
   return (
     <div className="sheet-wrap" onClick={onClose}>
-      <motion.div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="sheet-title" className="sheet"
+      <motion.div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="sheet-title" className="sheet glass"
         initial={still ? false : { y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 40 }}
         onClick={(e) => e.stopPropagation()}>
         <div className="sheet__head">

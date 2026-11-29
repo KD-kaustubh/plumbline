@@ -1,43 +1,94 @@
-/* Plumbline tokens: a construction drawing sheet (light) and a blueprint (dark). */
+/* Plumbline tokens: frosted glass over molten site light. Light "daylight concrete", dark "night shift". */
 :root {
-  --paper: #f5f7f8;
-  --sheet: #ffffff;
-  --grid: #dde4e8;
-  --grid-major: #c9d3d9;
-  --ink: #0e1a24;
-  --ink-soft: #4a5763;
-  --line: #1b4d8c;
-  --redline: #c8261b;
+  --paper: #eceeed;             /* the ground behind everything */
+  --sheet: rgba(255, 255, 255, 0.62); /* glass tint */
+  --solid: #ffffff;             /* solid objects: tags, inputs */
+  --glass-edge: rgba(255, 255, 255, 0.78);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --glass-shadow: rgba(16, 20, 24, 0.18);
+  --glass-glow: rgba(255, 255, 255, 0.55);
+  --ink: #101418;
+  --ink-soft: #3e4850;
+  --line: #1e6f8a;
+  --redline: #d32f1e;
   --hivis: #ffd400;
-  --on-hivis: #0e1a24;
+  --on-hivis: #101418;
   --ok: #1d7445;
   --hold: #8a5a00;
   --ask: #3f5f7a;
-  --rule: #c3ccd3;
-  --focus: #1b4d8c;
+  --rule: rgba(16, 20, 24, 0.14);
+  --grid: rgba(16, 20, 24, 0.05);
+  --grid-major: rgba(16, 20, 24, 0.1);
+  --focus: #1e6f8a;
+  --blob-amber: #ffc42e;
+  --blob-orange: #ff7a1a;
+  --blob-teal: #1f8a8a;
+  --blob-haze: #9fc3d4;
+  --blob-opacity: 0.55;
   --display: "Onest", system-ui, sans-serif;
   --text: "Onest", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --wrap: min(1200px, 100% - 32px);
-  --radius: 4px;
-  color-scheme: light dark;
+  --radius: 14px;
+  --radius-lg: 28px;
+  --mx: 50vw;
+  --my: 30vh;
+  color-scheme: light;
 }
 
+/* dark: chosen with the toggle, or the system setting when nothing was chosen */
+:root[data-theme="dark"] {
+  --paper: #0d1013;
+  --sheet: rgba(20, 26, 31, 0.58);
+  --solid: #182027;
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.16);
+  --glass-shadow: rgba(0, 0, 0, 0.5);
+  --glass-glow: rgba(255, 255, 255, 0.08);
+  --ink: #eef2f4;
+  --ink-soft: #b4c0c8;
+  --line: #6fc4d6;
+  --redline: #ff6b5e;
+  --ok: #4cc38a;
+  --hold: #f2b84b;
+  --ask: #a9c5de;
+  --rule: rgba(255, 255, 255, 0.14);
+  --grid: rgba(255, 255, 255, 0.05);
+  --grid-major: rgba(255, 255, 255, 0.1);
+  --focus: #ffd400;
+  --blob-amber: #ffb400;
+  --blob-orange: #ff5c1a;
+  --blob-teal: #1ba8a0;
+  --blob-haze: #2b5a73;
+  --blob-opacity: 0.5;
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0b1e33;
-    --sheet: #0f2742;
-    --grid: #15304f;
-    --grid-major: #1e4268;
-    --ink: #e8f0f7;
-    --ink-soft: #a9bccd;
-    --line: #7fb2e5;
+  :root:not([data-theme="light"]) {
+    --paper: #0d1013;
+    --sheet: rgba(20, 26, 31, 0.58);
+    --solid: #182027;
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --glass-hi: rgba(255, 255, 255, 0.16);
+    --glass-shadow: rgba(0, 0, 0, 0.5);
+    --glass-glow: rgba(255, 255, 255, 0.08);
+    --ink: #eef2f4;
+    --ink-soft: #b4c0c8;
+    --line: #6fc4d6;
     --redline: #ff6b5e;
     --ok: #4cc38a;
     --hold: #f2b84b;
     --ask: #a9c5de;
-    --rule: #2c5279;
+    --rule: rgba(255, 255, 255, 0.14);
+    --grid: rgba(255, 255, 255, 0.05);
+    --grid-major: rgba(255, 255, 255, 0.1);
     --focus: #ffd400;
+    --blob-amber: #ffb400;
+    --blob-orange: #ff5c1a;
+    --blob-teal: #1ba8a0;
+    --blob-haze: #2b5a73;
+    --blob-opacity: 0.5;
+    color-scheme: dark;
   }
 }
 
@@ -55,6 +106,19 @@ a { color: inherit; }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { width: var(--wrap); margin-inline: auto; }
+
+/* Glass: frosted tint over the molten ground, a bright inner edge, and a soft light that follows the pointer.
+   The light uses fixed attachment, so one --mx/--my pair (set on <html>) lines up across every panel. */
+.glass {
+  background-color: var(--sheet);
+  background-image: radial-gradient(520px circle at var(--mx) var(--my), var(--glass-glow), transparent 45%);
+  background-attachment: fixed;
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 40px -18px var(--glass-shadow);
+}
+
 /* the drawing-sheet grid lives only inside drawings */
 .sheet-grid {
   background-image:
@@ -68,16 +132,19 @@ a { color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 52px; padding: 0 22px;
-  border: 2px solid var(--ink); border-radius: var(--radius);
+  border: 1px solid var(--glass-edge); border-radius: 999px;
   font: 500 17px var(--text); text-decoration: none; cursor: pointer;
-  background: transparent; color: var(--ink);
-  transition: transform 140ms ease-out, background-color 140ms ease-out;
+  background: var(--sheet); color: var(--ink);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
 }
-.btn:hover { transform: translateY(-2px); }
+.btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 24px -12px var(--glass-shadow); }
 .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.btn--primary { background: var(--hivis); color: var(--on-hivis); border-color: var(--on-hivis); }
-.btn--ink { background: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+/* solid actions: like the tags, the main action is not glass */
+.btn--primary { background: var(--hivis); color: var(--on-hivis); border-color: rgba(16, 20, 24, 0.25); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn--ink { background: var(--ink); color: var(--paper); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

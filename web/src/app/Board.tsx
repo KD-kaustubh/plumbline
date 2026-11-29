@@ -3,17 +3,21 @@ import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { getFlags, getLedger, type ItemVerdict, type LedgerLine } from "../api";
 import { Tag } from "../Tag";
+import { PlumbLoader } from "../ui/PlumbLoader";
 
 export function Board() {
   const [flags, setFlags] = useState<ItemVerdict[] | null>(null);
   const [lines, setLines] = useState<LedgerLine[] | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const still = useReducedMotion();
 
   const load = useCallback(() => {
     setError("");
+    setLoading(true);
     Promise.all([getFlags(), getLedger()]).then(([f, l]) => { setFlags(f); setLines(l); })
-      .catch(() => setError("Could not load the site board. Check the connection and refresh."));
+      .catch(() => setError("Could not load the site board. Check the connection and refresh."))
+      .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
 
@@ -26,6 +30,7 @@ export function Board() {
         <h1>Site board</h1>
         <button className="btn btn--sm" onClick={load}><RefreshCw size={18} aria-hidden="true" /> Refresh</button>
       </div>
+      {loading && <PlumbLoader small />}
       {error && <p className="app__error" role="alert">{error}</p>}
 
       <section aria-labelledby="flags-h">
@@ -40,7 +45,7 @@ export function Board() {
         <h2 id="del-h" className="board__h">Deliveries against orders</h2>
         <p className="hint">{touched} of {lines?.length ?? 0} order lines have deliveries logged.</p>
         {pos.map((po) => (
-          <div key={po} className="po">
+          <div key={po} className="po glass">
             <h3 className="po__id mono">{po}</h3>
             <ul className="po__lines">
               {lines!.filter((l) => l.po_ref.startsWith(po + "#")).map((l) => {

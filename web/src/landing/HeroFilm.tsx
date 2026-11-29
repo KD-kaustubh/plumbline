@@ -32,7 +32,7 @@ export function HeroFilm() {
   const at = (n: number) => Math.min(step, LAST) >= n;
 
   return (
-    <figure className="film" aria-label="Plumbline checking a chiller nameplate against the drawings and flagging it in the wrong room">
+    <figure className="film glass" aria-label="Plumbline checking a chiller nameplate against the drawings and flagging it in the wrong room">
       <div className="film__bar">
         <ol className="film__steps" aria-hidden="true">
           {STEPS.map((s, i) => (

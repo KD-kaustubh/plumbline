@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { check, photoRef, shrink, type CheckResult, type ItemVerdict } from "../api";
 import { Tag } from "../Tag";
+import { PlumbLoader } from "../ui/PlumbLoader";
 import { EvidenceSheet } from "./EvidenceSheet";
 import type { ShellContext } from "./Shell";
 
@@ -19,6 +20,7 @@ export function Check() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [byRef, setByRef] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<ItemVerdict | null>(null);
+  const [settling, setSettling] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const still = useReducedMotion();
@@ -38,6 +40,8 @@ export function Check() {
       const refs = await Promise.all(photos.map((p) => photoRef(p.data)));
       const r = await check(photos.map(({ data, media_type }) => ({ data, media_type })), room || null);
       setByRef(Object.fromEntries(refs.map((ref, i) => [ref, photos[i].url]).filter(([ref]) => ref)));
+      setSettling(true);
+      setTimeout(() => setSettling(false), 650); // the bob hangs true for a moment before the tags drop in
       setResult(r);
       if (r.room_id && !room) setRoom(r.room_id); // a room sign sets the room for the next photos too
       setPhotos([]);
@@ -54,7 +58,7 @@ export function Check() {
 
   return (
     <div className="check">
-      <ol className="rail mono" aria-label="Steps">
+      <ol className="rail mono glass" aria-label="Steps">
         {["Room", "Photos", "Check"].map((s, i) => (
           <li key={s} className={i + 1 === step ? "is-on" : i + 1 < step ? "is-done" : ""} aria-current={i + 1 === step ? "step" : undefined}>
             <span>{i + 1}</span>{s}
@@ -62,7 +66,7 @@ export function Check() {
         ))}
       </ol>
 
-      <section className="panel" aria-labelledby="room-label">
+      <section className="panel glass" aria-labelledby="room-label">
         <label id="room-label" htmlFor="room" className="panel__label">Where are you?</label>
         <select id="room" value={room} onChange={(e) => setRoom(e.target.value)}>
           <option value="">Not set: read it from a room sign photo</option>
@@ -70,7 +74,7 @@ export function Check() {
         </select>
       </section>
 
-      <section className="panel" aria-label="Photos">
+      <section className="panel glass" aria-label="Photos">
         <span className="panel__label">What are you looking at?</span>
         <div className="shoot">
           <button className="btn btn--primary btn--big" onClick={() => camera.current?.click()} disabled={photos.length >= MAX}>
@@ -83,7 +87,7 @@ export function Check() {
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         {photos.length > 0 && (
-          <ul className="strip">
+          <ul className={busy ? "strip is-scanning" : "strip"}>
             {photos.map((p, i) => (
               <li key={p.url.slice(-24) + i}>
                 <img src={p.url} alt={`Photo ${i + 1}`} />
@@ -98,12 +102,13 @@ export function Check() {
       </section>
 
       <button className="btn btn--ink btn--big btn--wide" onClick={run} disabled={busy || photos.length === 0}>
-        {busy ? <><Loader2 className="spin" size={22} aria-hidden="true" /> Reading the photos</> : `Check ${photos.length || ""} photo${photos.length === 1 ? "" : "s"}`}
+        {busy ? <><Loader2 className="spin" size={22} aria-hidden="true" /> Checking</> : `Check ${photos.length || ""} photo${photos.length === 1 ? "" : "s"}`}
       </button>
+      {(busy || settling) && <div ref={(el) => el?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" })}><PlumbLoader settled={settling} /></div>}
       {error && <p className="app__error" role="alert">{error}</p>}
 
       <div aria-live="polite">
-        {result && (
+        {result && !settling && (
           <section className="results" aria-label="Results">
             <h2 className="results__sum">
               {result.verdicts.length === 0

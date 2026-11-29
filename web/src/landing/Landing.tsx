@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 import type { ItemVerdict } from "../api";
 import { Mark } from "../Mark";
 import { STATUS, Tag } from "../Tag";
+import { Molten } from "../ui/Molten";
+import { ThemeToggle } from "../ui/ThemeToggle";
 import { HeroFilm } from "./HeroFilm";
 import "./landing.css";
 
@@ -120,8 +122,9 @@ export function Landing() {
   useEffect(() => { document.documentElement.dataset.type = "software"; }, []);
   return (
     <>
+      <Molten />
       <a className="skip" href="#main">Skip to content</a>
-      <header className="nav">
+      <header className="nav glass">
         <div className="wrap nav__in">
           <Link to="/" className="brand"><Mark /> Plumbline</Link>
           <nav aria-label="Main">
@@ -129,6 +132,7 @@ export function Landing() {
             <a href="#amber">For Amber</a>
             <a href="#results">Results</a>
             <Link className="btn btn--primary btn--sm" to="/app">Start a check</Link>
+            <ThemeToggle />
           </nav>
         </div>
       </header>
@@ -139,7 +143,7 @@ export function Landing() {
             <motion.div className="hero__copy hero-text" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <h1>Site checks for data-centre builds: photo in, cited verdict out.</h1>
               <p className="lede">Plumbline reads a nameplate, packing slip or room sign and checks it against your purchase orders, submittals, spec and drawings. Every answer names the row it came from. When it cannot match, it says so.</p>
-              <p className="fact mono">34 of 35 held-out checks right, at $0.0013 each</p>
+              <p className="fact mono glass">34 of 35 held-out checks right, at $0.0013 each</p>
               <div className="actions">
                 <Link className="btn btn--primary" to="/app">Start a check <ArrowRight size={20} aria-hidden="true" /></Link>
                 <a className="btn" href="#how">See it work</a>
@@ -152,7 +156,7 @@ export function Landing() {
         </section>
 
         <section className="band" id="problem">
-          <div className="wrap">
+          <div className="wrap glass">
             <h2>One unit in the wrong room costs weeks</h2>
             <p className="sub">Site teams make hundreds of small checks a day from memory and phone calls. These are the ones that slip.</p>
             <div className="cards3">
@@ -184,14 +188,14 @@ export function Landing() {
         </section>
 
         <section className="band band--tall" id="how">
-          <div className="wrap">
+          <div className="wrap glass">
             <h2>How a check works</h2>
             <Steps />
           </div>
         </section>
 
         <section className="band" id="evidence">
-          <div className="wrap split">
+          <div className="wrap split glass">
             <div>
               <h2>Every answer shows where it came from</h2>
               <p className="sub">The verdict cites the drawing sheet, the order line, the submittal revision and the spot in the photo it read. An engineer can check it in one glance, and Amber can trust it without one.</p>
@@ -221,7 +225,7 @@ export function Landing() {
         </section>
 
         <section className="band" id="verdicts">
-          <div className="wrap">
+          <div className="wrap glass">
             <h2>Seven verdicts, each with a next step</h2>
             <ul className="verdicts" data-ui>
               {VERDICTS.map((v) => {
@@ -240,7 +244,7 @@ export function Landing() {
         </section>
 
         <section className="band band--ink" id="amber">
-          <div className="wrap split">
+          <div className="wrap split glass">
             <div>
               <h2>Built for Amber to call</h2>
               <p className="sub">Plumbline runs as an MCP server. Amber sends photos and a room; it gets JSON back with every verdict, its evidence and its confidence, plus drafts that wait for a person.</p>
@@ -265,7 +269,7 @@ export function Landing() {
         </section>
 
         <section className="band" id="results">
-          <div className="wrap">
+          <div className="wrap glass">
             <h2>Measured on a project it never saw</h2>
             <p className="sub">Project Beta has different tags, rooms and makers, photographed clean and degraded. Its one false match, a room sign read by name, was fixed and re-checked.</p>
             <div className="results-grid">
@@ -309,7 +313,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="foot">
+      <footer className="foot glass">
         <div className="wrap foot__in">
           <span className="brand"><Mark size={22} /> Plumbline</span>
           <span>Built for the Kaya AI Grand Challenge 2026. Project data shown here is synthetic and documented in the repository.</span>
