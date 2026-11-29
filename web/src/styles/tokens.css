@@ -31,8 +31,11 @@
   --wrap: min(1200px, 100% - 32px);
   --radius: 14px;
   --radius-lg: 28px;
-  --mx: 50vw;
-  --my: 30vh;
+  /* scales: spacing (4 px), type, radius, elevation */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 20px; --fs-xl: 28px; --fs-2xl: 40px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 24px;
+  --elev: 0 1px 2px rgba(16, 20, 24, 0.06), 0 8px 24px -12px rgba(16, 20, 24, 0.18);
   color-scheme: light;
 }
 
@@ -107,12 +110,16 @@ a { color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { width: var(--wrap); margin-inline: auto; }
 
-/* Glass: frosted tint over the molten ground, a bright inner edge, and a soft light that follows the pointer.
-   The light uses fixed attachment, so one --mx/--my pair (set on <html>) lines up across every panel. */
+/* Surface rule: important data sits on solid surfaces; glass is only for floating chrome and overlays. */
+.surface {
+  background: var(--solid);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev);
+}
+/* Glass: frosted tint over the molten ground with a bright inner edge (nav, tab bar, overlays) */
 .glass {
   background-color: var(--sheet);
-  background-image: radial-gradient(520px circle at var(--mx) var(--my), var(--glass-glow), transparent 45%);
-  background-attachment: fixed;
   -webkit-backdrop-filter: blur(22px) saturate(165%);
   backdrop-filter: blur(22px) saturate(165%);
   border: 1px solid var(--glass-edge);
@@ -132,19 +139,20 @@ a { color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 52px; padding: 0 22px;
-  border: 1px solid var(--glass-edge); border-radius: 999px;
-  font: 500 17px var(--text); text-decoration: none; cursor: pointer;
-  background: var(--sheet); color: var(--ink);
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: inset 0 1px 0 var(--glass-hi);
-  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+  border: 1px solid var(--rule); border-radius: 999px;
+  font: 500 var(--fs-md) var(--text); text-decoration: none; cursor: pointer;
+  background: var(--solid); color: var(--ink);
+  box-shadow: var(--elev);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
 }
-.btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 24px -12px var(--glass-shadow); }
-.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-/* solid actions: like the tags, the main action is not glass */
-.btn--primary { background: var(--hivis); color: var(--on-hivis); border-color: rgba(16, 20, 24, 0.25); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.btn--ink { background: var(--ink); color: var(--paper); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ink-soft); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); box-shadow: none; }
+/* disabled stays readable: a dashed outline, not a faded slab */
+.btn:disabled { background: transparent; color: var(--ink-soft); border-style: dashed; box-shadow: none; cursor: not-allowed; }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn--primary { background: var(--hivis); color: var(--on-hivis); border-color: rgba(16, 20, 24, 0.25); }
+.btn--ink { background: var(--ink); color: var(--paper); border-color: transparent; }
+.btn--ink:disabled, .btn--primary:disabled { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

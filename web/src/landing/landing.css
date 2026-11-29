@@ -4,7 +4,7 @@
 /* nav: a floating glass bar */
 .nav { position: fixed; left: 12px; right: 12px; top: 10px; z-index: 20; border-radius: 999px; }
 .nav__in { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 16px; width: min(1200px, 100% - 24px); }
-.brand { display: inline-flex; align-items: center; gap: 8px; font: 650 20px var(--display); text-decoration: none; letter-spacing: -0.02em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 650 20px var(--display); text-decoration: none; letter-spacing: -0.02em; }
 .nav nav { display: flex; align-items: center; gap: 18px; }
 .theme-toggle { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); cursor: pointer; padding: 0; }
 .nav nav a:not(.btn) { text-decoration: none; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 200ms; padding: 12px 0; }
@@ -36,7 +36,7 @@
 .film__steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-soft); }
 .film__steps .is-on { color: var(--ink); text-decoration: underline 2px var(--redline); text-underline-offset: 5px; }
 .film__steps .is-done { color: var(--ink); }
-.film__toggle { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; background: var(--sheet); color: var(--ink); cursor: pointer; }
+.film__toggle { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; background: var(--sheet); color: var(--ink); cursor: pointer; }
 .film__svg { display: block; width: 100%; height: auto; }
 .f-t { fill: var(--ink); font-family: var(--mono); }
 .f-t--s { font-size: 15px; } .f-t--m { font-size: 19px; font-weight: 500; } .f-t--b { font-size: 17px; font-weight: 600; }

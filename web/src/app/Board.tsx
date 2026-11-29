@@ -45,7 +45,7 @@ export function Board() {
         <h2 id="del-h" className="board__h">Deliveries against orders</h2>
         <p className="hint">{touched} of {lines?.length ?? 0} order lines have deliveries logged.</p>
         {pos.map((po) => (
-          <div key={po} className="po glass">
+          <div key={po} className="po surface">
             <h3 className="po__id mono">{po}</h3>
             <ul className="po__lines">
               {lines!.filter((l) => l.po_ref.startsWith(po + "#")).map((l) => {

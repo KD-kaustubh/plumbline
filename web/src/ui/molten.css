@@ -1,6 +1,5 @@
 .molten { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--paper); pointer-events: none; }
-.molten__blob { position: absolute; border-radius: 50%; opacity: var(--blob-opacity); will-change: transform; }
-.molten__blob--follow { left: calc(50% - 23vmax); top: calc(50% - 23vmax); }
+.molten__blob { position: absolute; border-radius: 50%; opacity: var(--blob-opacity); }
 /* fine grain so the gradients read as light, not plastic */
 .molten__grain {
   position: absolute; inset: 0; opacity: 0.06; mix-blend-mode: overlay;

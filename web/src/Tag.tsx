@@ -5,14 +5,20 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Code, ItemVerdict, Source } from "./api";
 import "./tag.css";
 
-export const STATUS: Record<Code, { word: string; icon: LucideIcon; tone: "ok" | "red" | "ask" }> = {
-  MATCH: { word: "OK", icon: CircleCheck, tone: "ok" },
-  WRONG_LOCATION: { word: "HOLD: WRONG ROOM", icon: MapPinOff, tone: "red" },
-  NOT_APPROVED: { word: "HOLD: NOT APPROVED", icon: OctagonAlert, tone: "red" },
-  SPEC_DEVIATION: { word: "HOLD: OFF SPEC", icon: OctagonAlert, tone: "red" },
-  SHORT: { word: "SHORT", icon: PackageMinus, tone: "red" },
-  OVER: { word: "OVER", icon: PackagePlus, tone: "red" },
-  CANNOT_MATCH: { word: "CHECK BY HAND", icon: CircleHelp, tone: "ask" },
+/* Three answers a site lead needs first (PASS / HOLD / REVIEW), then the reason. Display only: backend codes are unchanged. */
+export type Family = "PASS" | "HOLD" | "REVIEW";
+const entry = (family: Family, reason: string, icon: LucideIcon) => ({
+  family, reason, icon, tone: (family === "PASS" ? "ok" : family === "HOLD" ? "red" : "ask") as "ok" | "red" | "ask",
+  word: family === "PASS" ? "PASS" : `${family}: ${reason}`,
+});
+export const STATUS: Record<Code, ReturnType<typeof entry>> = {
+  MATCH: entry("PASS", "Matches the order, drawing and spec", CircleCheck),
+  WRONG_LOCATION: entry("HOLD", "Wrong room", MapPinOff),
+  NOT_APPROVED: entry("HOLD", "Not approved", OctagonAlert),
+  SPEC_DEVIATION: entry("HOLD", "Off spec", OctagonAlert),
+  SHORT: entry("HOLD", "Short delivery", PackageMinus),
+  OVER: entry("HOLD", "Over delivery", PackagePlus),
+  CANNOT_MATCH: entry("REVIEW", "Check by hand", CircleHelp),
 };
 
 export const SOURCE: Record<Source, { icon: LucideIcon; label: string }> = {
@@ -41,7 +47,7 @@ export function Tag({ v, compact = false, onOpen }: { v: ItemVerdict; compact?: 
       <div className="tag__head">
         <Icon className="tag__icon" aria-hidden="true" size={26} strokeWidth={2.25} />
         <h3 className="tag__word">
-          {s.word}
+          {s.family}
           {s.tone === "red" && (
             <svg className="tag__ring" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
               <motion.path d="M2 9 C 40 3, 80 13, 120 7 S 180 4, 198 9"
@@ -49,6 +55,7 @@ export function Tag({ v, compact = false, onOpen }: { v: ItemVerdict; compact?: 
             </svg>
           )}
         </h3>
+        <span className="tag__reason">{s.reason}</span>
       </div>
       {(v.tag || v.po_ref) && (
         <p className="tag__codes mono">{v.tag && <span>{v.tag}</span>}{v.po_ref && <span>{v.po_ref}</span>}</p>

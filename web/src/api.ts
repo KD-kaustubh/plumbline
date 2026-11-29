@@ -52,3 +52,9 @@ export async function photoRef(b64: string): Promise<string | null> {
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return "IMG_" + [...hash.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+export interface StoredCheck extends CheckResult { at: string; worst: Code | null }
+
+export async function getChecks(limit = 50): Promise<StoredCheck[]> {
+  return json(await fetch(`/api/checks?limit=${limit}`));
+}

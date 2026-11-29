@@ -34,13 +34,13 @@ const STEPS = [
 ];
 
 const VERDICTS = [
-  { c: "MATCH", w: "OK", tone: "ok", m: "Right item, right room, approved, meets spec." },
-  { c: "WRONG_LOCATION", w: "WRONG ROOM", tone: "red", m: "The drawing schedules it somewhere else. Hold it." },
-  { c: "NOT_APPROVED", w: "NOT APPROVED", tone: "red", m: "Latest submittal is pending, rejected or for another model." },
-  { c: "SPEC_DEVIATION", w: "OFF SPEC", tone: "red", m: "A nameplate rating misses the spec or the schedule." },
-  { c: "SHORT", w: "SHORT", tone: "red", m: "Received to date is below the order, summed across slips." },
-  { c: "OVER", w: "OVER", tone: "red", m: "More arrived than was ordered on that line." },
-  { c: "CANNOT_MATCH", w: "CHECK BY HAND", tone: "ask", m: "Unreadable, not on any order, or two lines fit. A person decides." },
+  { c: "MATCH", w: "PASS", tone: "ok", m: "Right item, right room, approved, meets spec." },
+  { c: "WRONG_LOCATION", w: "HOLD: WRONG ROOM", tone: "red", m: "The drawing schedules it somewhere else. Hold it." },
+  { c: "NOT_APPROVED", w: "HOLD: NOT APPROVED", tone: "red", m: "Latest submittal is pending, rejected or for another model." },
+  { c: "SPEC_DEVIATION", w: "HOLD: OFF SPEC", tone: "red", m: "A nameplate rating misses the spec or the schedule." },
+  { c: "SHORT", w: "HOLD: SHORT", tone: "red", m: "Received to date is below the order, summed across slips." },
+  { c: "OVER", w: "HOLD: OVER", tone: "red", m: "More arrived than was ordered on that line." },
+  { c: "CANNOT_MATCH", w: "REVIEW", tone: "ask", m: "Unreadable, not on any order, or two lines fit. A person decides." },
 ] as const;
 
 const MEASURED = [
@@ -156,7 +156,7 @@ export function Landing() {
         </section>
 
         <section className="band" id="problem">
-          <div className="wrap glass">
+          <div className="wrap surface">
             <h2>One unit in the wrong room costs weeks</h2>
             <p className="sub">Site teams make hundreds of small checks a day from memory and phone calls. These are the ones that slip.</p>
             <div className="cards3">
@@ -188,14 +188,14 @@ export function Landing() {
         </section>
 
         <section className="band band--tall" id="how">
-          <div className="wrap glass">
+          <div className="wrap surface">
             <h2>How a check works</h2>
             <Steps />
           </div>
         </section>
 
         <section className="band" id="evidence">
-          <div className="wrap split glass">
+          <div className="wrap split surface">
             <div>
               <h2>Every answer shows where it came from</h2>
               <p className="sub">The verdict cites the drawing sheet, the order line, the submittal revision and the spot in the photo it read. An engineer can check it in one glance, and Amber can trust it without one.</p>
@@ -225,8 +225,8 @@ export function Landing() {
         </section>
 
         <section className="band" id="verdicts">
-          <div className="wrap glass">
-            <h2>Seven verdicts, each with a next step</h2>
+          <div className="wrap surface">
+            <h2>Three answers, each with its reason and next step</h2>
             <ul className="verdicts" data-ui>
               {VERDICTS.map((v) => {
                 const I = STATUS[v.c].icon;
@@ -244,7 +244,7 @@ export function Landing() {
         </section>
 
         <section className="band band--ink" id="amber">
-          <div className="wrap split glass">
+          <div className="wrap split surface">
             <div>
               <h2>Built for Amber to call</h2>
               <p className="sub">Plumbline runs as an MCP server. Amber sends photos and a room; it gets JSON back with every verdict, its evidence and its confidence, plus drafts that wait for a person.</p>
@@ -269,7 +269,7 @@ export function Landing() {
         </section>
 
         <section className="band" id="results">
-          <div className="wrap glass">
+          <div className="wrap surface">
             <h2>Measured on a project it never saw</h2>
             <p className="sub">Project Beta has different tags, rooms and makers, photographed clean and degraded. Its one false match, a room sign read by name, was fixed and re-checked.</p>
             <div className="results-grid">
