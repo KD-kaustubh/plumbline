@@ -231,6 +231,10 @@ All project records are synthetic and disclosed; Gamma's orders reference real p
 - One check runs at a time per server (a single SQLite connection behind a lock).
 - Remote MCP over HTTP is tested on one machine (automated tests against 127.0.0.1), not yet across a network.
 
+## License
+
+MIT. See [`LICENSE`](LICENSE). Third-party photos in `eval/real_photos/` keep their own Creative Commons licences, listed in `eval/real_photos/credits.json`.
+
 ## Docs
 
 [`docs/architecture.md`](docs/architecture.md) · [`docs/mcp.md`](docs/mcp.md) · [`docs/evaluation.md`](docs/evaluation.md) · [`docs/example-result.json`](docs/example-result.json) · [`docs/demo.md`](docs/demo.md) · [`docs/phone-testing.md`](docs/phone-testing.md) · [`docs/pitch-deck-outline.md`](docs/pitch-deck-outline.md) · [`docs/submission-checklist.md`](docs/submission-checklist.md)
