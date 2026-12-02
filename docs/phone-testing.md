@@ -62,6 +62,8 @@ Under your **Wi-Fi** adapter, read **IPv4 Address**, for example `192.168.1.23`.
 
 If the page does not load: check that both devices are on the same network, that the firewall allowed Python on private networks, and that the server window shows it is running.
 
+Campus, office and hotel Wi-Fi often block devices from reaching each other ("client isolation"), even on the same network. If that happens, turn on the **phone's own hotspot**, connect the laptop to it, run `ipconfig` again (the address changes), and use the new address. The traffic then stays between your two devices.
+
 ## 6. Run a check
 
 1. Tap **Inspect**.
