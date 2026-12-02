@@ -51,20 +51,31 @@ def main():
         cost += r.cost_usd if r else 0.0
         pred = [v.status for v in r.verdicts] if r else ["ERROR"]
         rows.append((c["expected"], pred))
+        calls = r.calls if r else []
         details.append({"id": c["id"], "expected": c["expected"], "predicted": pred,
+                        "models": [k.model for k in calls if not k.cached],
+                        "fallback_from": sorted({m for k in calls for m in k.fallback_from}),
+                        "input_tokens": sum(k.input_tokens or 0 for k in calls),
+                        "output_tokens": sum(k.output_tokens or 0 for k in calls),
+                        "latency_s": round(lat[-1], 2),
                         "confidence": [v.confidence for v in r.verdicts] if r else [], "cost_usd": r.cost_usd if r else 0.0,
                         "messages": [f.message for v in r.verdicts for f in v.findings] if r else []})
         print(f"{c['id']:<32} exp={c['expected']} got={pred}", flush=True)
 
     s = score_cases(rows)
+    answered = [m for d in details for m in d["models"]]
+    s.update(models_used=sorted(set(answered)), fallback_cases=sum(1 for d in details if d["fallback_from"]),
+             run_date=time.strftime("%Y-%m-%d"), project=Path(a.project).name)
     s.update(model=a.model, mean_latency_s=round(statistics.mean(lat), 2),
              p90_latency_s=round(sorted(lat)[int(0.9 * (len(lat) - 1))], 2),
              mean_cost_usd=round(cost / len(cases), 4), total_cost_usd=round(cost, 4), details=details)
     stem = Path(a.cases).stem.replace("cases_", "")
-    out = ROOT / f"results_{stem}_{a.model.replace('/', '_')}.json"
+    # dated, so a re-run never overwrites an earlier result file
+    out = ROOT / f"results_{stem}_{a.model.replace('/', '_')}_{s['run_date']}.json"
     out.write_text(json.dumps(s, indent=2), encoding="utf-8")
-    print(f"\nexact {s['exact_cases']}/{s['cases']}  false-MATCH {s['false_match']}  "
-          f"CANNOT_MATCH rate {s['cannot_match_rate']:.0%}  latency mean {s['mean_latency_s']}s p90 {s['p90_latency_s']}s  "
+    print(f"\nexact {s['exact_cases']}/{s['cases']}  false-MATCH {s['false_match']}  false-HOLD {s['false_hold']}  "
+          f"false-REVIEW {s['false_review']}  errors {s['errors']}  models {s['models_used']}  "
+          f"fallback cases {s['fallback_cases']}  CANNOT_MATCH rate {s['cannot_match_rate']:.0%}  latency mean {s['mean_latency_s']}s p90 {s['p90_latency_s']}s  "
           f"cost/case ${s['mean_cost_usd']}")
     for code, v in s["per_code"].items():
         print(f"  {code:<15} precision {v['precision']:.2f}  recall {v['recall']:.2f}  (tp {v['tp']} fp {v['fp']} fn {v['fn']})")

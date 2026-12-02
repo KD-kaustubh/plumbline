@@ -1,0 +1,54 @@
+{
+  "per_code": {
+    "WRONG_LOCATION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "false_match": 0,
+  "false_hold": 0,
+  "false_review": 0,
+  "errors": 0,
+  "exact_cases": 1,
+  "cases": 1,
+  "cannot_match_rate": 0.0,
+  "models_used": [
+    "gpt-4.1-mini"
+  ],
+  "fallback_cases": 0,
+  "run_date": "2026-12-02",
+  "project": "project_beta",
+  "model": "gpt-4.1-mini",
+  "mean_latency_s": 7.32,
+  "p90_latency_s": 7.32,
+  "mean_cost_usd": 0.0013,
+  "total_cost_usd": 0.0013,
+  "details": [
+    {
+      "id": "xfmr2_wrong_room_degraded",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1806,
+      "output_tokens": 333,
+      "latency_s": 7.32,
+      "confidence": [
+        0.99
+      ],
+      "cost_usd": 0.00126,
+      "messages": [
+        "XFMR-2 is in GF-WH-A; drawings place it in GF-MER-1."
+      ]
+    }
+  ]
+}

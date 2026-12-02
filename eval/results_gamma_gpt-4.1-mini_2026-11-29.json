@@ -1,0 +1,374 @@
+{
+  "per_code": {
+    "CANNOT_MATCH": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "MATCH": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "NOT_APPROVED": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "WRONG_LOCATION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "false_match": 0,
+  "false_hold": 0,
+  "false_review": 0,
+  "errors": 0,
+  "exact_cases": 14,
+  "cases": 14,
+  "cannot_match_rate": 0.5714285714285714,
+  "models_used": [
+    "gpt-4.1-mini"
+  ],
+  "fallback_cases": 0,
+  "run_date": "2026-11-29",
+  "project": "project_gamma",
+  "model": "gpt-4.1-mini",
+  "mean_latency_s": 8.14,
+  "p90_latency_s": 11.45,
+  "mean_cost_usd": 0.0026,
+  "total_cost_usd": 0.0361,
+  "details": [
+    {
+      "id": "real_malmbergs_fan_motor",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 4121,
+      "output_tokens": 435,
+      "latency_s": 7.05,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00234,
+      "messages": [
+        "MS 711-2 matches PO-G301#L1 and the drawing."
+      ]
+    },
+    {
+      "id": "real_vem_supply_fan_motor",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 6927,
+      "output_tokens": 300,
+      "latency_s": 11.5,
+      "confidence": [
+        0.95
+      ],
+      "cost_usd": 0.00325,
+      "messages": [
+        "W41R 56 G 2 matches PO-G301#L2 and the drawing."
+      ]
+    },
+    {
+      "id": "real_piller_generator_right_room",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 3851,
+      "output_tokens": 421,
+      "latency_s": 6.71,
+      "confidence": [
+        0.8
+      ],
+      "cost_usd": 0.00221,
+      "messages": [
+        "NKT 115-4 matches PO-G302#L1 and the drawing."
+      ]
+    },
+    {
+      "id": "real_piller_generator_wrong_room",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 3851,
+      "output_tokens": 421,
+      "latency_s": 6.7,
+      "confidence": [
+        0.95
+      ],
+      "cost_usd": 0.00221,
+      "messages": [
+        "NKT 115-4 is in UPS-ROOM; drawings place it in GEN-YARD."
+      ]
+    },
+    {
+      "id": "real_sime_transformer",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 4136,
+      "output_tokens": 590,
+      "latency_s": 9.63,
+      "confidence": [
+        0.85
+      ],
+      "cost_usd": 0.0026,
+      "messages": [
+        "TSA matches PO-G302#L2 and the drawing."
+      ]
+    },
+    {
+      "id": "real_tesla_charger_pending",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 6823,
+      "output_tokens": 823,
+      "latency_s": 13.29,
+      "confidence": [
+        0.9
+      ],
+      "cost_usd": 0.00405,
+      "messages": [
+        "Latest submittal is PENDING."
+      ]
+    },
+    {
+      "id": "real_transfix_no_model",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1566,
+      "output_tokens": 229,
+      "latency_s": 4.22,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00099,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_repair_label_no_model",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 5093,
+      "output_tokens": 245,
+      "latency_s": 5.66,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00243,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_teco_rusted_unreadable",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 4884,
+      "output_tokens": 284,
+      "latency_s": 5.36,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00241,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_npk_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 5550,
+      "output_tokens": 253,
+      "latency_s": 6.17,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00262,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_cyrillic_generator_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 5288,
+      "output_tokens": 666,
+      "latency_s": 11.45,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00318,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_trane_chiller_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 5579,
+      "output_tokens": 590,
+      "latency_s": 9.52,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00318,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_cast_resin_transformer_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1764,
+      "output_tokens": 469,
+      "latency_s": 6.65,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00146,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "real_switch_cabinet_not_on_order",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 5288,
+      "output_tokens": 645,
+      "latency_s": 10.04,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00315,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,906 @@
+{
+  "per_code": {
+    "CANNOT_MATCH": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "ERROR": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "MATCH": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "NOT_APPROVED": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "SHORT": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "SPEC_DEVIATION": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "WRONG_LOCATION": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8333333333333334
+    }
+  },
+  "false_match": 0,
+  "false_hold": 0,
+  "false_review": 0,
+  "errors": 1,
+  "exact_cases": 34,
+  "cases": 35,
+  "cannot_match_rate": 0.11627906976744186,
+  "models_used": [
+    "gpt-4.1-mini"
+  ],
+  "fallback_cases": 0,
+  "run_date": "2026-12-02",
+  "project": "project_beta",
+  "model": "gpt-4.1-mini",
+  "mean_latency_s": 11.94,
+  "p90_latency_s": 14.06,
+  "mean_cost_usd": 0.0013,
+  "total_cost_usd": 0.0445,
+  "details": [
+    {
+      "id": "xfmr1_ok",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 303,
+      "latency_s": 7.97,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00119,
+      "messages": [
+        "OT-2500-DRY matches PO-B210#L1 and the drawing."
+      ]
+    },
+    {
+      "id": "xfmr1_ok_degraded",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1934,
+      "output_tokens": 355,
+      "latency_s": 12.61,
+      "confidence": [
+        0.95
+      ],
+      "cost_usd": 0.00134,
+      "messages": [
+        "OT-2500-DRY matches PO-B210#L1 and the drawing."
+      ]
+    },
+    {
+      "id": "cdu_pending",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 311,
+      "latency_s": 6.64,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "Latest submittal is PENDING."
+      ]
+    },
+    {
+      "id": "cdu_pending_degraded",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1886,
+      "output_tokens": 312,
+      "latency_s": 7.6,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00125,
+      "messages": [
+        "Latest submittal is PENDING."
+      ]
+    },
+    {
+      "id": "xfmr2_wrong_room",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 315,
+      "latency_s": 6.93,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00121,
+      "messages": [
+        "XFMR-2 is in GF-WH-A; drawings place it in GF-MER-1."
+      ]
+    },
+    {
+      "id": "xfmr2_wrong_room_degraded",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "ERROR"
+      ],
+      "models": [],
+      "fallback_from": [],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 121.1,
+      "confidence": [],
+      "cost_usd": 0.0,
+      "messages": []
+    },
+    {
+      "id": "swgr_resubmit",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 301,
+      "latency_s": 9.0,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00119,
+      "messages": [
+        "Latest submittal is REVISE_RESUBMIT."
+      ]
+    },
+    {
+      "id": "swgr_resubmit_degraded",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1806,
+      "output_tokens": 316,
+      "latency_s": 6.93,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00123,
+      "messages": [
+        "Latest submittal is REVISE_RESUBMIT."
+      ]
+    },
+    {
+      "id": "gen_rejected",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 310,
+      "latency_s": 10.09,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "Latest submittal is REJECTED."
+      ]
+    },
+    {
+      "id": "gen_rejected_degraded",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 330,
+      "latency_s": 8.85,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00123,
+      "messages": [
+        "Latest submittal is REJECTED."
+      ]
+    },
+    {
+      "id": "ups_low_capacity",
+      "expected": [
+        "SPEC_DEVIATION"
+      ],
+      "predicted": [
+        "SPEC_DEVIATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 331,
+      "latency_s": 7.01,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00123,
+      "messages": [
+        "capacity 800 kVA does not meet min 1000 kVA (26 33 53 \u00a72.2.A)."
+      ]
+    },
+    {
+      "id": "ups_low_capacity_degraded",
+      "expected": [
+        "SPEC_DEVIATION"
+      ],
+      "predicted": [
+        "SPEC_DEVIATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 320,
+      "latency_s": 6.72,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00122,
+      "messages": [
+        "capacity 800 kVA does not meet min 1000 kVA (26 33 53 \u00a72.2.A)."
+      ]
+    },
+    {
+      "id": "ahu_no_submittal",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 331,
+      "latency_s": 6.82,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00123,
+      "messages": [
+        "No submittal on the log for AHU-1."
+      ]
+    },
+    {
+      "id": "ahu_no_submittal_degraded",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1886,
+      "output_tokens": 340,
+      "latency_s": 9.17,
+      "confidence": [
+        0.98
+      ],
+      "cost_usd": 0.0013,
+      "messages": [
+        "No submittal on the log for AHU-1."
+      ]
+    },
+    {
+      "id": "dc1_ok",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 310,
+      "latency_s": 5.59,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "MC-DC1500 matches PO-B210#L4 and the drawing."
+      ]
+    },
+    {
+      "id": "dc1_ok_degraded",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1968,
+      "output_tokens": 331,
+      "latency_s": 8.86,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00132,
+      "messages": [
+        "MC-DC1500 matches PO-B210#L4 and the drawing."
+      ]
+    },
+    {
+      "id": "pdu_tag_wrong_hall",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 310,
+      "latency_s": 7.95,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "PDU-A2 is in GF-WH-B; drawings place it in GF-WH-A."
+      ]
+    },
+    {
+      "id": "pdu_tag_wrong_hall_degraded",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 315,
+      "latency_s": 6.32,
+      "confidence": [
+        0.98
+      ],
+      "cost_usd": 0.00121,
+      "messages": [
+        "PDU-A2 is in GF-WH-B; drawings place it in GF-WH-A."
+      ]
+    },
+    {
+      "id": "pdu_ambiguous",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 312,
+      "latency_s": 6.53,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "Cannot match (ambiguous); needs a person to check."
+      ]
+    },
+    {
+      "id": "pdu_ambiguous_degraded",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1806,
+      "output_tokens": 315,
+      "latency_s": 5.85,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00123,
+      "messages": [
+        "Cannot match (ambiguous); needs a person to check."
+      ]
+    },
+    {
+      "id": "pdu_room_resolves",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 312,
+      "latency_s": 15.24,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "TP-PDU250 matches PO-B214#L3 and the drawing."
+      ]
+    },
+    {
+      "id": "pdu_room_resolves_degraded",
+      "expected": [
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1934,
+      "output_tokens": 329,
+      "latency_s": 6.92,
+      "confidence": [
+        0.96
+      ],
+      "cost_usd": 0.0013,
+      "messages": [
+        "TP-PDU250 matches PO-B214#L3 and the drawing."
+      ]
+    },
+    {
+      "id": "unknown_model",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 311,
+      "latency_s": 6.05,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "unknown_model_degraded",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1934,
+      "output_tokens": 328,
+      "latency_s": 6.68,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.0013,
+      "messages": [
+        "Cannot match (not_on_po); needs a person to check."
+      ]
+    },
+    {
+      "id": "pdu_low_voltage",
+      "expected": [
+        "SPEC_DEVIATION"
+      ],
+      "predicted": [
+        "SPEC_DEVIATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 321,
+      "latency_s": 4.59,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00122,
+      "messages": [
+        "voltage 400 V does not meet eq 480 V (26 27 26 \u00a72.1.C)."
+      ]
+    },
+    {
+      "id": "pdu_low_voltage_degraded",
+      "expected": [
+        "SPEC_DEVIATION"
+      ],
+      "predicted": [
+        "SPEC_DEVIATION"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1806,
+      "output_tokens": 331,
+      "latency_s": 6.62,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00125,
+      "messages": [
+        "voltage 400 V does not meet eq 480 V (26 27 26 \u00a72.1.C)."
+      ]
+    },
+    {
+      "id": "dc2_wrong_model",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1759,
+      "output_tokens": 312,
+      "latency_s": 6.68,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.0012,
+      "messages": [
+        "Nameplate model MC-DC1200 is not the approved MC-DC1500."
+      ]
+    },
+    {
+      "id": "dc2_wrong_model_degraded",
+      "expected": [
+        "NOT_APPROVED"
+      ],
+      "predicted": [
+        "NOT_APPROVED"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1806,
+      "output_tokens": 313,
+      "latency_s": 9.87,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00122,
+      "messages": [
+        "Nameplate model MC-DC1200 is not the approved MC-DC1500."
+      ]
+    },
+    {
+      "id": "slip_b214_full",
+      "expected": [
+        "MATCH",
+        "MATCH",
+        "MATCH",
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH",
+        "MATCH",
+        "MATCH",
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1950,
+      "output_tokens": 549,
+      "latency_s": 15.67,
+      "confidence": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "cost_usd": 0.00166,
+      "messages": [
+        "PO-B214#L1 complete: 1/1.",
+        "PO-B214#L2 complete: 4/4.",
+        "PO-B214#L3 complete: 4/4.",
+        "PO-B214#L4 complete: 2/2."
+      ]
+    },
+    {
+      "id": "slip_b214_full_degraded",
+      "expected": [
+        "MATCH",
+        "MATCH",
+        "MATCH",
+        "MATCH"
+      ],
+      "predicted": [
+        "MATCH",
+        "MATCH",
+        "MATCH",
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 2002,
+      "output_tokens": 707,
+      "latency_s": 14.54,
+      "confidence": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "cost_usd": 0.00193,
+      "messages": [
+        "PO-B214#L1 complete: 1/1.",
+        "PO-B214#L2 complete: 4/4.",
+        "PO-B214#L3 complete: 4/4.",
+        "PO-B214#L4 complete: 2/2."
+      ]
+    },
+    {
+      "id": "slip_b210_partial",
+      "expected": [
+        "SHORT",
+        "MATCH"
+      ],
+      "predicted": [
+        "SHORT",
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1743,
+      "output_tokens": 422,
+      "latency_s": 7.86,
+      "confidence": [
+        1.0,
+        1.0
+      ],
+      "cost_usd": 0.00137,
+      "messages": [
+        "2 of 4 still outstanding on PO-B210#L3.",
+        "PO-B210#L5 complete: 2/2."
+      ]
+    },
+    {
+      "id": "slip_b210_partial_degraded",
+      "expected": [
+        "SHORT",
+        "MATCH"
+      ],
+      "predicted": [
+        "SHORT",
+        "MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 2015,
+      "output_tokens": 408,
+      "latency_s": 7.79,
+      "confidence": [
+        1.0,
+        1.0
+      ],
+      "cost_usd": 0.00146,
+      "messages": [
+        "2 of 4 still outstanding on PO-B210#L3.",
+        "PO-B210#L5 complete: 2/2."
+      ]
+    },
+    {
+      "id": "room_sign_sets_room",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini",
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 3199,
+      "output_tokens": 448,
+      "latency_s": 12.93,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.002,
+      "messages": [
+        "XFMR-1 is in GF-WH-A; drawings place it in GF-MER-1."
+      ]
+    },
+    {
+      "id": "room_sign_sets_room_degraded",
+      "expected": [
+        "WRONG_LOCATION"
+      ],
+      "predicted": [
+        "WRONG_LOCATION"
+      ],
+      "models": [
+        "gpt-4.1-mini",
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 3220,
+      "output_tokens": 480,
+      "latency_s": 13.78,
+      "confidence": [
+        1.0
+      ],
+      "cost_usd": 0.00206,
+      "messages": [
+        "XFMR-1 is in GF-WH-A; drawings place it in GF-MER-1."
+      ]
+    },
+    {
+      "id": "noise_photo",
+      "expected": [
+        "CANNOT_MATCH"
+      ],
+      "predicted": [
+        "CANNOT_MATCH"
+      ],
+      "models": [
+        "gpt-4.1-mini"
+      ],
+      "fallback_from": [],
+      "input_tokens": 1400,
+      "output_tokens": 103,
+      "latency_s": 14.06,
+      "confidence": [
+        0.0
+      ],
+      "cost_usd": 0.00072,
+      "messages": [
+        "Cannot match (photo not readable or not equipment); needs a person to check."
+      ]
+    }
+  ]
+}
