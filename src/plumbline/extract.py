@@ -49,14 +49,20 @@ def sha256(data: bytes) -> str:
 
 class Extractor(Protocol):
     model: str
+    provider: str
 
     def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]: ...
 
 
 class ClaudeExtractor:
+    provider = "anthropic"
+
     def __init__(self, model: str = "claude-opus-5-5", client=None):
         import anthropic
 
+        if client is None and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+            # same signal as a missing AIPIPE_TOKEN / GROQ_API_KEY; the SDK would only fail later with a TypeError
+            raise KeyError("ANTHROPIC_API_KEY")
         self.model = model
         self.client = client or anthropic.Anthropic()
 
@@ -76,7 +82,7 @@ class ClaudeExtractor:
             ]}],
         )
         usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
-                 "model": resp.model, "requested_model": self.model}
+                 "model": resp.model, "requested_model": self.model, "provider": self.provider}
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
             return Extraction.empty(), {**usage, "refused": True}
         return resp.parsed_output, usage
@@ -99,6 +105,7 @@ def _post_json(url: str, headers: dict, body: dict, tries: int = 4) -> dict:
 class AIPipeExtractor:
     """Same job through AI Pipe (OpenAI-style chat API), for users without an Anthropic key."""
 
+    provider = "aipipe"
     url: str | None = None  # None: route by model id (AI Pipe's OpenRouter or OpenAI proxy)
     response_format: dict | None = None  # None: the Extraction JSON schema
     max_tokens = 4000
@@ -125,8 +132,10 @@ class AIPipeExtractor:
             body["usage"] = {"include": True}  # OpenRouter returns the real cost
         resp = self.post(self.url or (AIPIPE_OPENROUTER if via_openrouter else AIPIPE_OPENAI), {"Authorization": f"Bearer {self.token}", "User-Agent": "plumbline/0.1"}, body)
         u = resp.get("usage") or {}
-        usage = {"input_tokens": u.get("prompt_tokens", 0), "output_tokens": u.get("completion_tokens", 0),
-                 "model": self.model, "served_model": resp.get("model"), "requested_model": self.model}
+        # None when the provider sent no usage: unknown, not zero
+        usage = {"input_tokens": u.get("prompt_tokens"), "output_tokens": u.get("completion_tokens"),
+                 "model": self.model, "served_model": resp.get("model"), "requested_model": self.model,
+                 "provider": self.provider}
         if "cost" in u:
             usage["cost_usd"] = u["cost"]
         choice = (resp.get("choices") or [{}])[0]
@@ -141,6 +150,7 @@ class AIPipeExtractor:
 class GroqExtractor(AIPipeExtractor):
     """Groq's OpenAI-compatible API with a vision model; used as the fallback when AI Pipe fails."""
 
+    provider = "groq"
     DEFAULT_MODEL = "qwen/qwen3.8-27b"  # the vision model this account's Groq key lists (checked 2026-11-28)
     url = "https://api.groq.com/openai/v1/chat/completions"
     max_tokens = 1500  # Groq counts max_tokens against the per-minute token limit (8000 on the free tier); a reply is ~500-900
@@ -163,9 +173,10 @@ class FallbackExtractor:
     def __init__(self, *extractors):
         self.extractors = extractors
         self.model = extractors[0].model
+        self.provider = extractors[0].provider
 
     def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]:
-        tried, spent, last_error = [], 0.0, None
+        tried, spent, complete, last_error = [], 0.0, True, None
         for ex in self.extractors:
             try:
                 result, usage = ex(image, media_type)
@@ -174,10 +185,11 @@ class FallbackExtractor:
                 last_error = e
                 continue
             spent += cost_usd(usage)
+            complete = complete and known_cost(usage) is not None
             if usage.get("refused") and ex is not self.extractors[-1]:
                 tried.append(ex.model)
                 continue
-            return result, {**usage, "cost_usd": spent, **({"fallback_from": tried} if tried else {})}
+            return result, {**usage, "cost_usd": spent, "cost_complete": complete, **({"fallback_from": tried} if tried else {})}
         raise last_error
 
 
@@ -203,6 +215,7 @@ class FakeExtractor:
     """Test double: returns a prepared Extraction per image hash, counts calls."""
 
     model = "fake"
+    provider = "fake"
 
     def __init__(self, mapping: dict[str, Extraction]):
         self.mapping, self.calls = mapping, 0
@@ -213,8 +226,22 @@ class FakeExtractor:
 
 
 def cost_usd(usage: dict) -> float:
+    """Best-known cost for summing; an unknown cost counts as 0 here (see known_cost for the honest value)."""
     if "cost_usd" in usage:  # provider-reported cost wins over our price table
         return usage["cost_usd"]
     # a fallback model may answer; price unknown models at the requested model's rate
     pin, pout = PRICES.get(usage["model"]) or PRICES.get(usage.get("requested_model", ""), (0.0, 0.0))
-    return usage["input_tokens"] * pin / 1e6 + usage["output_tokens"] * pout / 1e6
+    return (usage["input_tokens"] or 0) * pin / 1e6 + (usage["output_tokens"] or 0) * pout / 1e6
+
+
+def known_cost(usage: dict) -> float | None:
+    """Cost only when the provider reported it or we can price reported tokens; None otherwise (e.g. Groq free tier)."""
+    if usage.get("cost_complete") is False:
+        return None
+    if "cost_usd" in usage:
+        return usage["cost_usd"]
+    if usage.get("input_tokens") is None or usage.get("output_tokens") is None:
+        return None
+    if usage["model"] not in PRICES and usage.get("requested_model", "") not in PRICES:
+        return None
+    return cost_usd(usage)

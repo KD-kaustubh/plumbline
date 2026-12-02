@@ -129,11 +129,13 @@ def judge_nameplate(ex: Extraction, rec: Records, room_id: str | None, photo_ref
     if sub is None:
         findings.append(Finding(code="NOT_APPROVED", message=f"No submittal on the log for {tags[0]}.",
                                 evidence=[Evidence(source="submittal", ref="submittal log", detail=f"no entry for {tags[0]}"),
-                                          Evidence(source="po", ref=ref, detail=row["description"])]))
+                                          Evidence(source="po", ref=ref, detail=row["description"]),
+                                          _photo(photo_ref, ex.model, f"model {ex.model.value}")]))
     else:
         sev = Evidence(source="submittal", ref=f"{sub['submittal_id']} rev {sub['rev']}", detail=f"{sub['status']} model {sub['model']}")
         if sub["status"] not in APPROVED:
-            findings.append(Finding(code="NOT_APPROVED", message=f"Latest submittal is {sub['status']}.", evidence=[sev]))
+            findings.append(Finding(code="NOT_APPROVED", message=f"Latest submittal is {sub['status']}.",
+                                    evidence=[sev, _photo(photo_ref, ex.model, f"model {ex.model.value}")]))
         elif score(sub["model"], ex.model.value) < FUZZY_MIN:
             findings.append(Finding(code="NOT_APPROVED", message=f"Nameplate model {ex.model.value} is not the approved {sub['model']}.",
                                     evidence=[sev, _photo(photo_ref, ex.model, f"model {ex.model.value}")]))
@@ -149,7 +151,8 @@ def judge_nameplate(ex: Extraction, rec: Records, room_id: str | None, photo_ref
                                           _photo(photo_ref, ex.model, f"model {ex.model.value}")]))
     return ItemVerdict(tag=tag or (tags[0] if len(tags) == 1 else None), po_ref=ref,
                        status=worst([x.code for x in findings]), findings=findings,
-                       confidence=round(conf, 3), needs_human=False)
+                       confidence=round(conf, 3), needs_human=False,
+                       extraction_confidence=round(min(used), 3), match_score=round(s, 3))
 
 
 def _link_line(ex: Extraction, rec: Records, line) -> tuple[dict | None, float, str | None]:
@@ -191,5 +194,7 @@ def judge_slip(ex: Extraction, rec: Records, received: dict[str, int], photo_ref
         else:
             f = Finding(code="MATCH", message=f"{ref} complete: {got}/{want}.", evidence=ev)
         out.append(ItemVerdict(tag=row["tags"][0] if len(row["tags"]) == 1 else None, po_ref=ref, status=f.code,
-                               findings=[f], confidence=round(conf, 3), needs_human=False))
+                               findings=[f], confidence=round(conf, 3), needs_human=False,
+                               extraction_confidence=round(min(line.model.confidence, line.qty.confidence), 3),
+                               match_score=round(s, 3)))
     return out

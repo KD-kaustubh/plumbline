@@ -6,6 +6,12 @@ from plumbline.records import load_records
 from plumbline.schema import Extraction, Field, Rating, SlipLine
 
 ALPHA = Path(__file__).parents[1] / "data" / "project_alpha"
+PNG_SIG = b"\x89PNG\r\n\x1a\n"
+
+
+def png(tag: bytes) -> bytes:
+    """Bytes that pass the image check at the web/MCP boundary (PNG signature + a unique tail for the hash)."""
+    return PNG_SIG + tag
 
 
 def f(value, conf=0.95):

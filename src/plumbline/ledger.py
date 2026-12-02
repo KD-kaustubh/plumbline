@@ -55,9 +55,15 @@ class Ledger:
     def recent_checks(self, limit: int = 50) -> list[dict]:
         """Stored checks, newest first, each with its time and worst verdict (None when it judged no item)."""
         rows = self.db.execute("SELECT at, result_json FROM checks ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
-        out = []
-        for at, js in rows:
-            r = CheckResult.model_validate_json(js).model_dump()
-            codes = [v["status"] for v in r["verdicts"]]
-            out.append({**r, "at": at, "worst": worst(codes) if codes else None})
-        return out
+        return [_stored(at, js) for at, js in rows]
+
+    def get_check(self, check_id: str) -> dict | None:
+        """One stored check by id, in the same shape as recent_checks; None when there is no such check."""
+        row = self.db.execute("SELECT at, result_json FROM checks WHERE check_id=?", (check_id,)).fetchone()
+        return _stored(*row) if row else None
+
+
+def _stored(at: str, js: str) -> dict:
+    r = CheckResult.model_validate_json(js).model_dump()
+    codes = [v["status"] for v in r["verdicts"]]
+    return {**r, "at": at, "worst": worst(codes) if codes else None}
