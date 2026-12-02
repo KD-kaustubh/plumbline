@@ -1,10 +1,10 @@
 [project]
 name = "plumbline"
 version = "0.1.0"
-description = "Add your description here"
+description = "Construction-site verification agent: checks site photos against procurement and project records, with cited verdicts"
 readme = "README.md"
 authors = [
-    { name = "KD-kaustubh", email = "ram.shivaay100@gmail.com" }
+    { name = "KD-kaustubh" }
 ]
 requires-python = ">=3.12"
 dependencies = [
