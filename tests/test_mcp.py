@@ -2,7 +2,8 @@ import asyncio
 import inspect
 
 import pytest
-from conftest import ALPHA, plate
+from conftest import ALPHA, plate, png
+from mcp.server.mcpserver.exceptions import ToolError
 
 from plumbline import mcp_server
 from plumbline.extract import FakeExtractor, sha256
@@ -16,9 +17,9 @@ def _run(x):
 
 @pytest.fixture
 def server(tmp_path, monkeypatch):
-    img = tmp_path / "ch2.jpg"
-    img.write_bytes(b"plate-bytes")
-    fx = FakeExtractor({sha256(b"plate-bytes"): plate("ATC-0910-W", "CH-2")})
+    img = tmp_path / "ch2.png"
+    img.write_bytes(png(b"plate-bytes"))
+    fx = FakeExtractor({sha256(png(b"plate-bytes")): plate("ATC-0910-W", "CH-2")})
     monkeypatch.setattr(mcp_server, "PROJECT", ALPHA)
     monkeypatch.setattr(mcp_server, "_state", {"ledger": Ledger(tmp_path / "l.db"), "extractor": fx})
     return img
@@ -26,7 +27,7 @@ def server(tmp_path, monkeypatch):
 
 def test_tools_registered():
     names = {t.name for t in _run(mcp_server.server.list_tools())}
-    assert names == {"check_photos", "ledger_status", "list_open_flags"}
+    assert names == {"check_photos", "ledger_status", "list_open_flags", "check_images", "get_check", "recent_checks"}
 
 
 def test_check_photos_tool_then_open_flags(server):
@@ -49,9 +50,9 @@ def test_ledger_status_reports_each_line(server):
 
 
 def test_rejects_bad_paths(server, tmp_path):
-    with pytest.raises(ValueError):
+    with pytest.raises(ToolError):
         mcp_server.check_photos([str(tmp_path / "missing.jpg")])
     bad = tmp_path / "notes.txt"
     bad.write_text("x")
-    with pytest.raises(ValueError):
+    with pytest.raises(ToolError):
         mcp_server.check_photos([str(bad)])
