@@ -85,7 +85,7 @@ function Steps() {
             <h3>{s.t}</h3>
             <p>{s.d}</p>
           </div>
-          <div className="steps__ui sheet-grid" data-ui aria-hidden="true"><Fragment i={i} /></div>
+          <div className="steps__ui" data-ui aria-hidden="true"><Fragment i={i} /></div>
         </li>
       ))}
     </ol>

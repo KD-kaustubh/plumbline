@@ -52,7 +52,8 @@ export function History() {
 
       {error && <p className="app__error" role="alert">{error}</p>}
       {!checks && !error && <PlumbLoader small />}
-      {checks && shown.length === 0 && <p className="hint">No inspections match. Clear the search or pick another verdict.</p>}
+      {checks && checks.length === 0 && <p className="hint">No inspections yet. Run one from Inspect and it will appear here.</p>}
+      {checks && checks.length > 0 && shown.length === 0 && <p className="hint">No inspections match. Clear the search or pick another verdict.</p>}
 
       <ul className="hist">
         {shown.map((c) => {

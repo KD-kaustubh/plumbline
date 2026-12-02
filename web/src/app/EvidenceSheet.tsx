@@ -74,6 +74,12 @@ export function EvidenceSheet({ v, photos, drafts, onClose }: {
           })}
         </ul>
         <p className="sheet__conf mono">{v.needs_human ? "Needs a person" : `Confidence ${Math.round(v.confidence * 100)}%`}</p>
+        {!v.needs_human && v.extraction_confidence != null && v.match_score != null && (
+          <p className="sheet__note">
+            Reading {Math.round(v.extraction_confidence * 100)}% (the model's own estimate) × record match {Math.round(v.match_score * 100)}%.
+            Not a calibrated probability; below 75% the item goes to a person.
+          </p>
+        )}
         {drafts.length > 0 && <h3 className="sheet__h">Drafts to approve</h3>}
         {drafts.map((a, i) => (
           <div key={i} className="draft">
