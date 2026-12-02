@@ -1,0 +1,65 @@
+{
+  "check_id": "b9c46d36c967",
+  "room_id": "L4-PR-01",
+  "verdicts": [
+    {
+      "tag": "VFD-1",
+      "po_ref": "PO-4471#L8",
+      "status": "NOT_APPROVED",
+      "findings": [
+        {
+          "code": "NOT_APPROVED",
+          "message": "Latest submittal is REVISE_RESUBMIT.",
+          "evidence": [
+            {
+              "source": "submittal",
+              "ref": "S-262923-01 rev 1",
+              "detail": "REVISE_RESUBMIT model ND-480-150",
+              "role": "expected"
+            },
+            {
+              "source": "photo",
+              "ref": "IMG_3463dde0 bbox[0.48, 0.203, 0.645, 0.274]",
+              "detail": "model ND-480-150",
+              "role": "observed"
+            }
+          ]
+        }
+      ],
+      "confidence": 1.0,
+      "needs_human": false,
+      "extraction_confidence": 1.0,
+      "match_score": 1.0
+    }
+  ],
+  "actions": [
+    {
+      "kind": "RFI",
+      "title": "RFI VFD-1: not approved",
+      "body": "Latest submittal is REVISE_RESUBMIT. Confirm with the engineer before installation.",
+      "refs": [
+        "submittal:S-262923-01 rev 1",
+        "photo:IMG_3463dde0 bbox[0.48, 0.203, 0.645, 0.274]"
+      ],
+      "requires_approval": true
+    }
+  ],
+  "model": "gpt-4.1-mini",
+  "cost_usd": 0.0,
+  "latency_ms": 10,
+  "calls": [
+    {
+      "photo": "IMG_3463dde0",
+      "cached": true,
+      "provider": null,
+      "requested_model": null,
+      "model": null,
+      "fallback_from": [],
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": 0.0,
+      "duration_ms": null,
+      "refused": false
+    }
+  ]
+}
