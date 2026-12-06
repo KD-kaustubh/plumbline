@@ -34,7 +34,8 @@ def check_photos(images: list[tuple[bytes, str]], room_id: str | None, project_d
             calls.append(ModelCall(
                 photo=f"IMG_{h[:8]}", cached=False, provider=usage.get("provider", getattr(extractor, "provider", None)),
                 requested_model=usage.get("requested_model", extractor.model), model=usage["model"],
-                fallback_from=usage.get("fallback_from", []), input_tokens=usage.get("input_tokens"),
+                account=usage.get("account"), fallback_from=usage.get("fallback_from", []),
+                fallback_reasons=usage.get("fallback_reasons", []), input_tokens=usage.get("input_tokens"),
                 output_tokens=usage.get("output_tokens"), cost_usd=known_cost(usage),
                 duration_ms=int((time.perf_counter() - t_call) * 1000), refused=bool(usage.get("refused"))))
             if usage.get("refused"):

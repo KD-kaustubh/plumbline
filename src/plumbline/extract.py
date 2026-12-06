@@ -1,6 +1,7 @@
 """Photo → Extraction. Claude only transcribes; it never sees project records, so it cannot invent matches."""
 
 import base64
+import functools
 import hashlib
 import json
 import os
@@ -110,9 +111,9 @@ class AIPipeExtractor:
     response_format: dict | None = None  # None: the Extraction JSON schema
     max_tokens = 4000
 
-    def __init__(self, model: str = "gpt-4.1-mini", token: str | None = None, post=_post_json):
-        self.model, self.post = model, post
-        self.token = token or os.environ["AIPIPE_TOKEN"]
+    def __init__(self, model: str = "gpt-4.1-mini", token: str | None = None, post=_post_json, account: str | None = None):
+        self.model, self.post, self.account = model, post, account  # account: "primary" | "secondary" with two AI Pipe keys
+        self.token = token or os.environ.get("AIPIPE_API_KEY") or os.environ["AIPIPE_TOKEN"]
 
     def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]:
         data_url = f"data:{media_type};base64,{base64.standard_b64encode(image).decode()}"
@@ -135,7 +136,7 @@ class AIPipeExtractor:
         # None when the provider sent no usage: unknown, not zero
         usage = {"input_tokens": u.get("prompt_tokens"), "output_tokens": u.get("completion_tokens"),
                  "model": self.model, "served_model": resp.get("model"), "requested_model": self.model,
-                 "provider": self.provider}
+                 "provider": self.provider, "account": self.account}
         if "cost" in u:
             usage["cost_usd"] = u["cost"]
         choice = (resp.get("choices") or [{}])[0]
@@ -167,6 +168,18 @@ except ImportError:
     _PROVIDER_ERRORS = (OSError,)
 
 
+MALFORMED = {400, 413, 415, 422}  # the request itself is bad: another account of the same provider would refuse it too
+
+
+def _reason(e: Exception) -> str:
+    """Short, key-free reason for the call metadata: never the provider's response body."""
+    if isinstance(e, urllib.error.HTTPError):
+        return f"HTTP {e.code}"
+    if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+        return "timeout"
+    return "network error" if isinstance(e, OSError) else type(e).__name__
+
+
 class FallbackExtractor:
     """Try each provider in turn: a network/HTTP error or an unusable reply moves on to the next one."""
 
@@ -176,20 +189,28 @@ class FallbackExtractor:
         self.provider = extractors[0].provider
 
     def __call__(self, image: bytes, media_type: str) -> tuple[Extraction, dict]:
-        tried, spent, complete, last_error = [], 0.0, True, None
+        tried, reasons, spent, complete, last_error, skip = [], [], 0.0, True, None, set()
         for ex in self.extractors:
+            if ex.provider in skip:
+                continue
+            name = f"{ex.model} via {ex.provider} {ex.account}" if getattr(ex, "account", None) else ex.model
             try:
                 result, usage = ex(image, media_type)
             except _PROVIDER_ERRORS as e:
-                tried.append(ex.model)
+                tried.append(name)
+                reasons.append(_reason(e))
+                if getattr(e, "code", None) in MALFORMED:
+                    skip.add(ex.provider)
                 last_error = e
                 continue
             spent += cost_usd(usage)
             complete = complete and known_cost(usage) is not None
             if usage.get("refused") and ex is not self.extractors[-1]:
-                tried.append(ex.model)
+                tried.append(name)
+                reasons.append("unusable reply")
                 continue
-            return result, {**usage, "cost_usd": spent, "cost_complete": complete, **({"fallback_from": tried} if tried else {})}
+            return result, {**usage, "cost_usd": spent, "cost_complete": complete,
+                            **({"fallback_from": tried, "fallback_reasons": reasons} if tried else {})}
         raise last_error
 
 
@@ -200,15 +221,25 @@ def _fill_absent(d: dict) -> dict:
 
 
 def make_extractor():
-    """PLUMBLINE_PROVIDER = anthropic (default, ANTHROPIC_API_KEY) | aipipe (AIPIPE_TOKEN) | groq (GROQ_API_KEY).
-    PLUMBLINE_MODEL overrides the model. With GROQ_API_KEY set, Groq is the automatic fallback."""
+    """PLUMBLINE_PROVIDER = anthropic (default, ANTHROPIC_API_KEY) | aipipe (AIPIPE_API_KEY or AIPIPE_TOKEN) | groq (GROQ_API_KEY).
+    PLUMBLINE_MODEL overrides the model. AIPIPE_API_KEY_SECONDARY (another AI Pipe account) is tried next,
+    and with GROQ_API_KEY set, Groq is the last fallback."""
     model = os.environ.get("PLUMBLINE_MODEL")
     provider = os.environ.get("PLUMBLINE_PROVIDER", "anthropic")
     if provider == "groq":
         return GroqExtractor(model)
-    primary = AIPipeExtractor(**({"model": model} if model else {})) if provider == "aipipe"         else ClaudeExtractor(**({"model": model} if model else {}))
-    # GROQ_API_KEY set: Groq takes over whenever the primary provider fails
-    return FallbackExtractor(primary, GroqExtractor(os.environ.get("PLUMBLINE_GROQ_MODEL"))) if os.environ.get("GROQ_API_KEY") else primary
+    kw = {"model": model} if model else {}
+    chain = [AIPipeExtractor(**kw) if provider == "aipipe" else ClaudeExtractor(**kw)]
+    second = os.environ.get("AIPIPE_API_KEY_SECONDARY")
+    if provider == "aipipe" and second and second != chain[0].token:
+        chain[0].account = "primary"
+        chain.append(AIPipeExtractor(**kw, token=second, account="secondary"))
+    if os.environ.get("GROQ_API_KEY"):  # Groq takes over whenever every earlier provider fails
+        chain.append(GroqExtractor(os.environ.get("PLUMBLINE_GROQ_MODEL")))
+    for ex in chain[:-1]:  # a rate-limited AI Pipe account retries once, then hands off instead of waiting minutes
+        if isinstance(ex, AIPipeExtractor):
+            ex.post = functools.partial(_post_json, tries=2)
+    return FallbackExtractor(*chain) if len(chain) > 1 else chain[0]
 
 
 class FakeExtractor:

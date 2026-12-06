@@ -79,7 +79,9 @@ Put the provider settings in a `.env` file in the repo root (`.env` is gitignore
 ```bash
 # Option A (what the measurements below used): AI Pipe, OpenAI route
 PLUMBLINE_PROVIDER=aipipe
-AIPIPE_TOKEN=...
+AIPIPE_API_KEY=...            # the older name AIPIPE_TOKEN still works
+# Optional: a second AI Pipe account, tried when the first fails (bad/expired key, rate limit, quota, outage)
+AIPIPE_API_KEY_SECONDARY=...
 # Option B: Anthropic API (the code default when PLUMBLINE_PROVIDER is unset; not yet measured)
 ANTHROPIC_API_KEY=...
 # Optional: Groq as the automatic fallback when the main provider fails
@@ -164,8 +166,9 @@ With `PLUMBLINE_API_KEY` set, every `/api` route needs `Authorization: Bearer <k
 | `PLUMBLINE_PROVIDER` | `anthropic` | `anthropic`, `aipipe` or `groq` |
 | `PLUMBLINE_MODEL` | `claude-opus-5-5` / `gpt-4.1-mini` | vision model; on AI Pipe, ids with a `/` go through its OpenRouter route |
 | `ANTHROPIC_API_KEY` | none | provider `anthropic` |
-| `AIPIPE_TOKEN` | none | provider `aipipe` (aipipe.org) |
-| `GROQ_API_KEY` | none | when set, Groq is the automatic fallback; the result's `calls[].fallback_from` names the model that failed |
+| `AIPIPE_API_KEY` (or `AIPIPE_TOKEN`) | none | provider `aipipe` (aipipe.org); `AIPIPE_API_KEY` wins if both are set |
+| `AIPIPE_API_KEY_SECONDARY` | none | a second AI Pipe account, tried after the first fails; `calls[].account` says which answered |
+| `GROQ_API_KEY` | none | when set, Groq is the last fallback; the result's `calls[].fallback_from` and `calls[].fallback_reasons` name what failed and why |
 | `PLUMBLINE_GROQ_MODEL` | `qwen/qwen3.8-27b` | Groq vision model |
 | `PLUMBLINE_API_KEY` | none | shared access key for the web API and remote MCP |
 | `PLUMBLINE_HOST` / `PLUMBLINE_PORT` | `127.0.0.1` / `8000` | web server bind address |

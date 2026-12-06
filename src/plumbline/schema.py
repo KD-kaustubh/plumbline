@@ -104,9 +104,11 @@ class ModelCall(BaseModel):
     photo: str  # IMG_<first 8 hex of sha256>
     cached: bool  # True: transcription reused from the ledger, no model call
     provider: str | None = None  # anthropic | aipipe | groq | fake
+    account: str | None = None  # primary | secondary when two AI Pipe keys are configured
     requested_model: str | None = None
     model: str | None = None  # model that answered
     fallback_from: list[str] = []  # models that failed before this one answered
+    fallback_reasons: list[str] = []  # why each one failed, e.g. "HTTP 429", "timeout", "unusable reply"
     input_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None  # provider-reported or priced from our table; None when neither is known

@@ -144,8 +144,9 @@ uv run --env-file .env python eval/run.py
 - **Cache:** the transcription of each photo is stored by SHA-256. Sending the same photo again costs nothing, and its receipts are never counted twice.
   - Refusals are not cached.
   - The cache key does not include the model, so after a model switch an old reading is reused.
-- **Fallback:** a network/HTTP error or an unusable reply from the main provider moves to Groq if `GROQ_API_KEY` is set. The result records this in `calls[].fallback_from`.
-- **Retries:** HTTP 429 is retried up to 4 times, waiting the provider's `retry-after` (max 60 s) or 15/30/45 s.
+- **Fallback:** a network/HTTP error or an unusable reply moves to the next provider: AI Pipe account 1, then account 2 (`AIPIPE_API_KEY_SECONDARY`, if set), then Groq (if `GROQ_API_KEY` is set). The result records this in `calls[].account`, `calls[].fallback_from` and `calls[].fallback_reasons` (for example `HTTP 429` or `timeout`; never the provider's response body). A malformed-request error (HTTP 400, 413, 415, 422) skips the other AI Pipe account, because it would refuse the same request.
+- **Retries:** HTTP 429 is retried with a bounded wait: the provider's `retry-after` (max 60 s) or 15/30/45 s. The last provider in the chain tries up to 4 times; an AI Pipe account with a provider after it tries twice, then hands off.
+- **Measurements:** all results in this document were measured before the second AI Pipe account was added (2026-12-06), with one account and Groq.
 - **Errors:** other errors fall through to the fallback or come back as a clear error (web: HTTP 502; MCP: tool error).
 
 ### What each result records
