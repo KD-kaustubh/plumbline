@@ -27,17 +27,17 @@ Statuses:
 | Reading drawing/spec PDFs | NOT IMPLEMENTED | records are CSV tables (stated everywhere) |
 | Real-phone test | PENDING | owner, with `docs/phone-testing.md` |
 | Demo video (≤ 5 min) | PENDING | owner, with `docs/demo.md` |
-| Pitch deck (8–10 slides) | PENDING | owner, from `docs/pitch-deck-outline.md` |
-| Public repository | PENDING | owner (see the release checks below) |
+| Pitch deck (8–10 slides) | VERIFIED | 9 slides: `submission/Plumbline_Kaya_AI_Grand_Challenge_2026.pptx` and `.pdf`, every slide checked in PowerPoint (2026-12-03) |
+| Public repository | PENDING | pushed to `KD-kaustubh/plumbline` (private); owner makes it public |
 | Team names and affiliations | PENDING | owner, on the form |
 
 ## Before making the repository public
 
-- [ ] Review and commit the changes (see the commit plan in the final report).
-- [ ] Decide about the author email in `pyproject.toml` (`authors`): it becomes public with the repo.
+- [x] Review and commit the changes (pushed 2026-12-03).
+- [x] Personal email removed from `pyproject.toml`. Older commits still list it as the author; that becomes public with the repo.
 - [ ] Confirm `git status --ignored` still shows `.env`, `*.db`, `.taste-skill/`, `web/.taste-skill/`, `web/.impeccable/`, `out/` as ignored.
 - [ ] Run `uv run pytest` and `cd web && npm run build` one last time.
-- [ ] Rotate `AIPIPE_TOKEN` after the demo if it was ever shown on screen.
+- [ ] Rotate the AI Pipe key(s) (`AIPIPE_API_KEY` / `AIPIPE_TOKEN`, `AIPIPE_API_KEY_SECONDARY`) after the demo if it was ever shown on screen.
 
 ## Suggested submission text
 
