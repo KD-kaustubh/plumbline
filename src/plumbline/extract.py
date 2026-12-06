@@ -5,6 +5,7 @@ import functools
 import hashlib
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -160,12 +161,12 @@ class GroqExtractor(AIPipeExtractor):
         super().__init__(model or self.DEFAULT_MODEL, token or os.environ["GROQ_API_KEY"], post)
 
 
-try:  # provider failures: urllib's HTTPError/URLError/timeouts are OSErrors; the Anthropic SDK has its own
-    import anthropic
-
-    _PROVIDER_ERRORS: tuple = (OSError, anthropic.APIError)
-except ImportError:
-    _PROVIDER_ERRORS = (OSError,)
+def _provider_errors() -> tuple:
+    """Provider failures: urllib's HTTPError/URLError/timeouts are OSErrors; the Anthropic SDK has its own.
+    The SDK is only in sys.modules once a ClaudeExtractor was built, so it is never imported just to catch errors:
+    importing it can take ~20 s, which made MCP clients time out on connect."""
+    sdk = sys.modules.get("anthropic")
+    return (OSError, sdk.APIError) if sdk else (OSError,)
 
 
 MALFORMED = {400, 413, 415, 422}  # the request itself is bad: another account of the same provider would refuse it too
@@ -196,7 +197,7 @@ class FallbackExtractor:
             name = f"{ex.model} via {ex.provider} {ex.account}" if getattr(ex, "account", None) else ex.model
             try:
                 result, usage = ex(image, media_type)
-            except _PROVIDER_ERRORS as e:
+            except _provider_errors() as e:
                 tried.append(name)
                 reasons.append(_reason(e))
                 if getattr(e, "code", None) in MALFORMED:

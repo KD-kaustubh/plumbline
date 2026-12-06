@@ -18,7 +18,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from plumbline import auth, core
-from plumbline.extract import _PROVIDER_ERRORS, make_extractor
+from plumbline.extract import _provider_errors, make_extractor
 from plumbline.images import MAX_BYTES, MAX_IMAGES, ImageError, check_bytes, decode_b64
 from plumbline.ledger import Ledger
 from plumbline.records import load_records, po_ref
@@ -81,7 +81,7 @@ def _run(images: list[tuple[bytes, str]], room_id: str | None) -> CheckResult:
         with LOCK:
             r = core.check_photos(images, room_id, PROJECT, _ledger(), extractor)
             _ledger().save_check(r)
-    except _PROVIDER_ERRORS:
+    except _provider_errors():
         raise ToolError("The model service could not be reached or rejected the request. Try again later.") from None
     except sqlite3.Error:
         raise ToolError("The site ledger could not be read or written.") from None

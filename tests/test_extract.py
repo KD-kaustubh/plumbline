@@ -206,3 +206,32 @@ def test_post_json_waits_and_retries_on_429(monkeypatch):
     monkeypatch.setattr(extract.time, "sleep", slept.append)
     assert extract._post_json("https://x", {}, {}) == {"ok": True}
     assert len(calls) == 3 and slept == [2.0, 2.0]
+
+
+def test_mcp_server_starts_without_loading_the_anthropic_sdk():
+    # the SDK takes ~20 s to import on some Windows machines, past Claude Code's 30 s MCP connect timeout
+    import subprocess
+    import sys
+
+    code = "import sys, plumbline.mcp_server, plumbline.web; print('anthropic' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "False"
+
+
+def test_anthropic_sdk_error_still_falls_back():
+    import anthropic
+
+    from plumbline.extract import FakeExtractor, FallbackExtractor
+
+    class Overloaded(anthropic.APIError):
+        def __init__(self, msg):  # skip the SDK's request/body arguments
+            Exception.__init__(self, msg)
+
+    class Down:
+        model, provider = "claude-x", "anthropic"
+
+        def __call__(self, image, media_type):
+            raise Overloaded("overloaded")
+
+    result, usage = FallbackExtractor(Down(), FakeExtractor({}))(b"img", "image/png")
+    assert usage["model"] == "fake" and usage["fallback_from"] == ["claude-x"]

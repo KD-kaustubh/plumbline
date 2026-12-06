@@ -21,7 +21,7 @@ from starlette.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 
 from plumbline import auth, core, mcp_server
-from plumbline.extract import _PROVIDER_ERRORS
+from plumbline.extract import _provider_errors
 from plumbline.images import MAX_IMAGES, ImageError, decode_b64
 from plumbline.records import load_records
 
@@ -68,7 +68,7 @@ async def check(request: Request) -> JSONResponse:
 
     try:
         r = await run_in_threadpool(run)
-    except _PROVIDER_ERRORS:  # network failure or provider error reaching the model
+    except _provider_errors():  # network failure or provider error reaching the model
         return JSONResponse({"error": "Could not reach the model service. Try again in a moment."}, status_code=502)
     except ToolError as e:  # e.g. the provider key is not configured
         return JSONResponse({"error": str(e)}, status_code=503)
